@@ -65,13 +65,77 @@
 </div>
 
 <script>
-function appendChatMessage(sender, text) {
+function isSafeUrl(url) {
+    return /^(https?:\/\/|\/)/i.test(url);
+}
+
+function appendTextWithAutoLinks(container, plainText) {
+    const urlRegex = /(https?:\/\/[^\s<>"')]+)/gi;
+    let lastIndex = 0;
+    let match;
+
+    while ((match = urlRegex.exec(plainText)) !== null) {
+        if (match.index > lastIndex) {
+            container.appendChild(document.createTextNode(plainText.slice(lastIndex, match.index)));
+        }
+        const url = match[1];
+        if (isSafeUrl(url)) {
+            const link = document.createElement('a');
+            link.href = url;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = url;
+            container.appendChild(link);
+        } else {
+            container.appendChild(document.createTextNode(url));
+        }
+        lastIndex = urlRegex.lastIndex;
+    }
+
+    if (lastIndex < plainText.length) {
+        container.appendChild(document.createTextNode(plainText.slice(lastIndex)));
+    }
+}
+
+function appendChatMessage(sender, text, allowLinks = false) {
     const box = document.getElementById('chat-messages');
     const row = document.createElement('div');
     const label = document.createElement('strong');
     label.textContent = sender + ': ';
     row.appendChild(label);
-    row.appendChild(document.createTextNode(text));
+
+    if (!allowLinks) {
+        row.appendChild(document.createTextNode(text));
+    } else {
+        const anchorRegex = /<a\s+[^>]*href=["']([^"']+)["'][^>]*>(.*?)<\/a>/gi;
+        let lastIndex = 0;
+        let match;
+
+        while ((match = anchorRegex.exec(text)) !== null) {
+            if (match.index > lastIndex) {
+                appendTextWithAutoLinks(row, text.slice(lastIndex, match.index));
+            }
+
+            const href = match[1].trim();
+            const linkText = match[2].replace(/<[^>]*>/g, '').trim() || href;
+            if (isSafeUrl(href)) {
+                const link = document.createElement('a');
+                link.href = href;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                link.textContent = linkText;
+                row.appendChild(link);
+            } else {
+                row.appendChild(document.createTextNode(linkText));
+            }
+            lastIndex = anchorRegex.lastIndex;
+        }
+
+        if (lastIndex < text.length) {
+            appendTextWithAutoLinks(row, text.slice(lastIndex));
+        }
+    }
+
     box.appendChild(row);
     box.scrollTop = box.scrollHeight;
 }
@@ -82,7 +146,7 @@ document.getElementById('chat-form').addEventListener('submit', async function(e
     const msg = input.value.trim();
     if (!msg) return;
 
-    appendChatMessage('Kamu', msg);
+    appendChatMessage('Kamu', msg, false);
     input.value = '';
 
     const res = await fetch("{{ route('chat.gemini') }}", {
@@ -94,7 +158,7 @@ document.getElementById('chat-form').addEventListener('submit', async function(e
         body: JSON.stringify({ message: msg })
     });
     const data = await res.json();
-    appendChatMessage('Jebreet AI', data.reply ?? 'Maaf, terjadi gangguan.');
+    appendChatMessage('Jebreet AI', data.reply ?? 'Maaf, terjadi gangguan.', true);
 });
 </script>
 

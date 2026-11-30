@@ -26,6 +26,14 @@ class AuthController extends Controller
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $user = Auth::user();
 
+            if (! $user->is_active) {
+                Auth::logout();
+
+                return back()->withErrors([
+                    'email' => 'Akun Anda telah dinonaktifkan oleh admin.',
+                ])->onlyInput('email');
+            }
+
             if (is_null($user->email_verified_at)) {
                 Auth::logout();
 

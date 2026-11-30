@@ -13,4 +13,14 @@ class CustomerController extends Controller
 
         return view('admin.customers.index', compact('customers'));
     }
+
+    public function toggleStatus(User $user)
+    {
+        abort_if($user->role === 'admin', 403, 'Tidak dapat menonaktifkan akun admin.');
+
+        $user->update(['is_active' => ! $user->is_active]);
+        $statusLabel = $user->is_active ? 'diaktifkan' : 'dinonaktifkan';
+
+        return back()->with('status', "Akun {$user->name} berhasil {$statusLabel}.");
+    }
 }

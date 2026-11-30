@@ -49,7 +49,11 @@
         @foreach($slots as $s)
             <label style="margin-right:10px;">
                 <input type="checkbox" name="hours[]" value="{{ $s['hour'] }}" @disabled(!$s['available'])>
-                {{ $s['label'] }} {{ $s['available'] ? '' : '(Terisi)' }}
+                {{ $s['label'] }} — Rp {{ number_format($s['price']) }}
+                @if(! empty($s['price_label']))
+                    <strong>[{{ $s['price_label'] }}]</strong>
+                @endif
+                {{ $s['available'] ? '' : '(Terisi)' }}
             </label><br>
         @endforeach
 
@@ -60,7 +64,29 @@
         <input type="text" name="customer_phone" placeholder="No. HP / WA">
         <input type="email" name="customer_email" placeholder="Email">
 
-        <h3>3. Voucher & Pembayaran</h3>
+        <h3>3. Add-ons Tambahan (Opsional)</h3>
+        @foreach($addonsCatalog as $code => $addon)
+            <label style="margin-right:12px;">
+                <input type="checkbox" name="addons[]" value="{{ $code }}" @checked(in_array($code, old('addons', [])))>
+                {{ $addon['label'] }} (+Rp {{ number_format($addon['price']) }})
+            </label><br>
+        @endforeach
+
+        <h3>4. Voucher, Jebreet Points, &amp; Pembayaran</h3>
+        <div style="border:1px solid #ddd; padding:8px; margin-bottom:10px;">
+            <strong>Badge Anda:</strong> {{ auth()->user()->badge }} |
+            <strong>Saldo Jebreet Points:</strong> {{ number_format(auth()->user()->points ?? 0) }} poin
+            (1 poin = Rp 100, maks potongan 50% dari subtotal setelah voucher)<br>
+            @if((auth()->user()->points ?? 0) > 0)
+                <label>
+                    <input type="checkbox" name="use_points" value="1" @checked(old('use_points'))>
+                    Tukarkan Jebreet Points saya untuk potongan harga
+                </label>
+            @else
+                <small>Kumpulkan poin dengan menyelesaikan transaksi (1 poin per Rp 10.000).</small>
+            @endif
+        </div>
+
         <label>Kode Voucher (Opsional: coba <code>JEBREET10</code> atau <code>MABAR20K</code>):</label><br>
         <input type="text" name="voucher_code" value="{{ old('voucher_code') }}"><br><br>
 

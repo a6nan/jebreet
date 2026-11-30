@@ -2,13 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AdminNotification;
 use App\Models\Booking;
 use App\Models\Court;
+use App\Models\CourtBlock;
+use App\Models\User;
 use App\Models\Venue;
 use App\Services\MidtransService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class BookingController extends Controller
@@ -16,6 +20,12 @@ class BookingController extends Controller
     private array $vouchers = [
         'JEBREET10' => ['type' => 'percent', 'value' => 10, 'min' => 50000],
         'MABAR20K' => ['type' => 'fixed',   'value' => 20000, 'min' => 100000],
+    ];
+
+    private array $addonsCatalog = [
+        'raket' => ['label' => 'Sewa Raket', 'price' => 25000],
+        'bola' => ['label' => 'Sewa Bola', 'price' => 15000],
+        'minuman' => ['label' => 'Minuman', 'price' => 10000],
     ];
 
     public function create(Request $request, Venue $venue)
@@ -40,6 +50,19 @@ class BookingController extends Controller
                 })
                 ->toArray();
 
+            $blockedHours = CourtBlock::where('court_id', $selectedCourt->id)
+                ->whereDate('block_date', $selectedDate)
+                ->get()
+                ->flatMap(function ($block) {
+                    $start = (int) substr($block->start_time, 0, 2);
+                    $end = (int) substr($block->end_time, 0, 2);
+
+                    return range($start, max($start, $end - 1));
+                })
+                ->toArray();
+
+            $unavailableHours = array_values(array_unique(array_merge($bookedHours, $blockedHours)));
+
             $openHour = (int) substr($venue->open_time, 0, 2);
             $closeHour = (int) substr($venue->close_time, 0, 2);
 
@@ -48,7 +71,10 @@ class BookingController extends Controller
                 $slots[] = [
                     'hour' => $h,
                     'label' => sprintf('%02d:00 - %02d:00', $h, $h + 1),
-                    'available' => ! in_array($h, $bookedHours) && ! $isPast,
+                    'price' => $selectedCourt->priceForDateAndHour($selectedDate, $h),
+                    'price_label' => $selectedCourt->pricingLabelForHour($h),
+                    'available' => ! in_array($h, $unavailableHours) && ! $isPast,
+                    'blocked' => in_array($h, $blockedHours),
                 ];
             }
         }
@@ -61,8 +87,10 @@ class BookingController extends Controller
             ->whereHas('court', fn ($q) => $q->where('venue_id', '!=', $venue->id))
             ->first();
 
+        $addonsCatalog = $this->addonsCatalog;
+
         return view('bookings.create', compact(
-            'venue', 'selectedDate', 'selectedCourt', 'slots', 'activeOtherOrder'
+            'venue', 'selectedDate', 'selectedCourt', 'slots', 'activeOtherOrder', 'addonsCatalog'
         ));
     }
 
@@ -78,6 +106,15 @@ class BookingController extends Controller
             'customer_phone' => ['required_if:customer_mode,custom', 'nullable', 'string', 'max:25'],
             'customer_email' => ['required_if:customer_mode,custom', 'nullable', 'email', 'max:150'],
             'voucher_code' => ['nullable', 'string', 'max:30'],
+            'use_points' => ['nullable', function ($attribute, $value, $fail) {
+                if (! is_bool($value) && ! in_array($value, ['0', '1', 0, 1, 'true', 'false', 'on', 'off'], true)) {
+                    if (! is_numeric($value) || (int) $value < 0) {
+                        $fail('Nilai tukar poin tidak valid.');
+                    }
+                }
+            }],
+            'addons' => ['nullable', 'array'],
+            'addons.*' => ['string', 'in:raket,bola,minuman'],
             'payment_type' => ['required', 'in:full,dp'],
             'payment_method' => ['required', 'string', 'max:50'],
             'notes' => ['nullable', 'string'],
@@ -106,8 +143,21 @@ class BookingController extends Controller
             })
             ->exists();
 
-        if ($conflict) {
-            return back()->withErrors(['hours' => 'Slot baru saja dipesan orang lain. Silakan pilih slot lain.'])->withInput();
+        $blockedHours = CourtBlock::where('court_id', $court->id)
+            ->whereDate('block_date', $data['booking_date'])
+            ->get()
+            ->flatMap(function ($block) {
+                $start = (int) substr($block->start_time, 0, 2);
+                $end = (int) substr($block->end_time, 0, 2);
+
+                return range($start, max($start, $end - 1));
+            })
+            ->toArray();
+
+        $unavailableHours = $hours->intersect($blockedHours);
+
+        if ($conflict || $unavailableHours->isNotEmpty()) {
+            return back()->withErrors(['hours' => 'Slot tidak tersedia (sudah dipesan atau diblokir). Silakan pilih slot lain.'])->withInput();
         }
 
         // Jika ganti venue, batalkan order unpaid di venue lain
@@ -120,8 +170,21 @@ class BookingController extends Controller
         }
 
         $duration = $hours->count();
-        $hourlyRate = $court->priceForDate($data['booking_date']);
-        $subtotal = $hourlyRate * $duration;
+        $subtotal = $hours->sum(fn (int $h) => $court->priceForDateAndHour($data['booking_date'], $h));
+
+        $selectedAddons = [];
+        $addonsTotal = 0;
+        foreach (collect($data['addons'] ?? [])->unique() as $addonKey) {
+            if (isset($this->addonsCatalog[$addonKey])) {
+                $item = $this->addonsCatalog[$addonKey];
+                $selectedAddons[] = [
+                    'code' => $addonKey,
+                    'name' => $item['label'],
+                    'price' => $item['price'],
+                ];
+                $addonsTotal += $item['price'];
+            }
+        }
 
         // Validasi voucher jika diisi
         $discount = 0;
@@ -139,32 +202,72 @@ class BookingController extends Controller
             $appliedVoucher = $code;
         }
 
-        $totalPrice = max(0, $subtotal - $discount);
-        $paidAmount = $data['payment_type'] === 'dp' ? round($totalPrice * 0.5) : $totalPrice;
+        $rawUsePoints = $request->input('use_points');
+        $subtotalAfterVoucher = max(0, $subtotal - $discount);
+        $maxPointsDiscount = floor($subtotalAfterVoucher * 0.5);
+        $maxUsablePoints = (int) floor($maxPointsDiscount / 100);
 
-        $user = Auth::user();
-        $booking = Booking::create([
-            'booking_code' => 'JBR-'.now()->format('Ymd').'-'.strtoupper(Str::random(5)),
-            'user_id' => $user->id,
-            'court_id' => $court->id,
-            'customer_name' => $data['customer_mode'] === 'custom' ? $data['customer_name'] : $user->name,
-            'customer_phone' => $data['customer_mode'] === 'custom' ? $data['customer_phone'] : ($user->phone ?? '-'),
-            'customer_email' => $data['customer_mode'] === 'custom' ? $data['customer_email'] : $user->email,
-            'booking_date' => $data['booking_date'],
-            'start_time' => $startTime,
-            'end_time' => $endTime,
-            'duration_hours' => $duration,
-            'subtotal_price' => $subtotal,
-            'voucher_code' => $appliedVoucher,
-            'discount_amount' => $discount,
-            'total_price' => $totalPrice,
-            'payment_type' => $data['payment_type'],
-            'paid_amount' => $paidAmount,
-            'payment_status' => 'unpaid',
-            'payment_expires_at' => now()->addMinutes(15),
-            'booking_status' => 'pending',
-            'payment_method' => $data['payment_method'],
-            'notes' => $data['notes'] ?? null,
+        $booking = DB::transaction(function () use (
+            $court, $data, $startTime, $endTime, $duration,
+            $subtotal, $selectedAddons, $addonsTotal, $appliedVoucher, $discount,
+            $rawUsePoints, $maxUsablePoints
+        ) {
+            $lockedUser = User::lockForUpdate()->findOrFail(Auth::id());
+            $availablePoints = (int) ($lockedUser->points ?? 0);
+
+            $requestedPoints = 0;
+            if (is_bool($rawUsePoints) || in_array($rawUsePoints, ['1', 1, 'true', 'on'], true)) {
+                $requestedPoints = $availablePoints;
+            } elseif (is_numeric($rawUsePoints) && (int) $rawUsePoints > 1) {
+                $requestedPoints = min((int) $rawUsePoints, $availablePoints);
+            }
+
+            $pointsUsed = min($requestedPoints, $maxUsablePoints);
+            $pointsDiscount = $pointsUsed * 100;
+
+            if ($pointsUsed > 0) {
+                $lockedUser->decrement('points', $pointsUsed);
+            }
+
+            $totalPrice = max(0, $subtotal + $addonsTotal - $discount - $pointsDiscount);
+            $paidAmount = $data['payment_type'] === 'dp' ? round($totalPrice * 0.5) : $totalPrice;
+            $pointsEarned = (int) floor($totalPrice / 10000);
+
+            return Booking::create([
+                'booking_code' => 'JBR-'.now()->format('Ymd').'-'.strtoupper(Str::random(5)),
+                'user_id' => $lockedUser->id,
+                'court_id' => $court->id,
+                'customer_name' => $data['customer_mode'] === 'custom' ? $data['customer_name'] : $lockedUser->name,
+                'customer_phone' => $data['customer_mode'] === 'custom' ? $data['customer_phone'] : ($lockedUser->phone ?? '-'),
+                'customer_email' => $data['customer_mode'] === 'custom' ? $data['customer_email'] : $lockedUser->email,
+                'booking_date' => $data['booking_date'],
+                'start_time' => $startTime,
+                'end_time' => $endTime,
+                'duration_hours' => $duration,
+                'subtotal_price' => $subtotal,
+                'addons' => $selectedAddons,
+                'addons_total' => $addonsTotal,
+                'voucher_code' => $appliedVoucher,
+                'discount_amount' => $discount,
+                'points_used' => $pointsUsed,
+                'points_discount' => $pointsDiscount,
+                'points_earned' => $pointsEarned,
+                'total_price' => $totalPrice,
+                'payment_type' => $data['payment_type'],
+                'paid_amount' => $paidAmount,
+                'payment_status' => 'unpaid',
+                'payment_expires_at' => now()->addMinutes(15),
+                'booking_status' => 'pending',
+                'payment_method' => $data['payment_method'],
+                'notes' => $data['notes'] ?? null,
+            ]);
+        });
+
+        AdminNotification::create([
+            'title' => 'Pesanan Baru: '.$booking->booking_code,
+            'message' => "{$booking->customer_name} memesan {$court->name} ({$venue->name}) untuk ".Carbon::parse($data['booking_date'])->format('d M Y').' '.substr($startTime, 0, 5).'-'.substr($endTime, 0, 5).'.',
+            'link' => route('admin.bookings.index'),
+            'is_read' => false,
         ]);
 
         $booking->load('court.venue');
@@ -173,6 +276,7 @@ class BookingController extends Controller
             $booking->update([
                 'snap_token' => $snap['snap_token'],
                 'payment_url' => $snap['redirect_url'] ?? null,
+                'midtrans_order_id' => $snap['order_id'] ?? $booking->booking_code,
             ]);
 
             return redirect()->route('bookings.show', $booking)
@@ -209,7 +313,10 @@ class BookingController extends Controller
             return back()->withErrors(['payment' => 'Booking sudah dibatalkan dan tidak dapat dibayar.']);
         }
 
-        if (in_array($booking->payment_status, ['paid', 'dp_paid'], true)) {
+        $isPelunasanPending = $booking->payment_status === 'dp_paid'
+            && str_ends_with((string) $booking->midtrans_order_id, '-PELUNASAN');
+
+        if ($booking->payment_status === 'paid' || ($booking->payment_status === 'dp_paid' && ! $isPelunasanPending)) {
             return back()->with('status', 'Pembayaran untuk booking ini sudah terverifikasi.');
         }
 
@@ -221,6 +328,7 @@ class BookingController extends Controller
                 $booking->update([
                     'snap_token' => $snap['snap_token'],
                     'payment_url' => $snap['redirect_url'] ?? null,
+                    'midtrans_order_id' => $snap['order_id'] ?? $booking->booking_code,
                 ]);
 
                 return back()->with('status', 'Token pembayaran Midtrans siap! Klik tombol Bayar Sekarang.');
@@ -229,7 +337,8 @@ class BookingController extends Controller
             return back()->withErrors(['payment' => $snap['message']]);
         }
 
-        $statusResult = $midtrans->getTransactionStatus($booking->booking_code);
+        $orderId = $booking->midtrans_order_id ?: $booking->booking_code;
+        $statusResult = $midtrans->getTransactionStatus($orderId);
         if (! $statusResult['success']) {
             return back()->withErrors(['payment' => $statusResult['message']]);
         }
@@ -237,11 +346,12 @@ class BookingController extends Controller
         $midtrans->applyTransactionStatus(
             $booking,
             $statusResult['transaction_status'],
-            $statusResult['fraud_status']
+            $statusResult['fraud_status'],
+            $orderId
         );
         $booking->refresh();
 
-        if (in_array($booking->payment_status, ['paid', 'dp_paid'], true)) {
+        if ($booking->payment_status === 'paid' || ($booking->payment_status === 'dp_paid' && ! $isPelunasanPending)) {
             return back()->with('status', 'Pembayaran berhasil diverifikasi Midtrans! E-Ticket siap digunakan.');
         }
 
@@ -250,6 +360,34 @@ class BookingController extends Controller
         }
 
         return back()->with('status', 'Pembayaran masih berstatus pending di Midtrans. Silakan selesaikan pembayaran.');
+    }
+
+    public function payRemaining(Booking $booking, MidtransService $midtrans)
+    {
+        abort_if($booking->user_id !== Auth::id(), 403);
+
+        if ($booking->booking_status === 'cancelled') {
+            return back()->withErrors(['payment' => 'Booking sudah dibatalkan dan tidak dapat dilunasi.']);
+        }
+
+        if ($booking->payment_status !== 'dp_paid' || $booking->remaining_amount <= 0) {
+            return back()->withErrors(['payment' => 'Booking ini tidak memiliki sisa tagihan DP yang perlu dilunasi.']);
+        }
+
+        $booking->load('court.venue');
+        $snap = $midtrans->createSnapTransaction($booking, $booking->remaining_amount, '-PELUNASAN');
+
+        if ($snap['success']) {
+            $booking->update([
+                'snap_token' => $snap['snap_token'],
+                'payment_url' => $snap['redirect_url'] ?? null,
+                'midtrans_order_id' => $snap['order_id'] ?? ($booking->booking_code.'-PELUNASAN'),
+            ]);
+
+            return back()->with('status', 'Token pelunasan sisa DP 50% siap! Klik Bayar Sekarang untuk melunasi via Midtrans.');
+        }
+
+        return back()->withErrors(['payment' => $snap['message']]);
     }
 
     public function reschedule(Request $request, Booking $booking)
@@ -297,7 +435,14 @@ class BookingController extends Controller
             })
             ->exists();
 
-        if ($conflict) {
+        $blockedConflict = CourtBlock::where('court_id', $booking->court_id)
+            ->whereDate('block_date', $data['new_date'])
+            ->where(function ($q) use ($newStart, $newEnd) {
+                $q->where('start_time', '<', $newEnd)->where('end_time', '>', $newStart);
+            })
+            ->exists();
+
+        if ($conflict || $blockedConflict) {
             return back()->withErrors(['reschedule' => 'Jadwal pengganti tidak tersedia.']);
         }
 
