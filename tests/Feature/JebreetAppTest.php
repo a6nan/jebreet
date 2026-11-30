@@ -102,6 +102,7 @@ class JebreetAppTest extends TestCase
     public function test_booking_creates_midtrans_snap_token_and_callback_updates_status(): void
     {
         config()->set('services.midtrans.server_key', 'test-server-key');
+        config()->set('services.midtrans.signature_key', 'test-server-key');
         config()->set('services.midtrans.client_key', 'test-client-key');
         config()->set('services.midtrans.is_production', false);
 

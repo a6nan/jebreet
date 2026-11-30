@@ -82,7 +82,9 @@ class MidtransService
 
         return [
             'success' => false,
-            'message' => $response->json('error_messages.0') ?? 'Gagal membuat transaksi Midtrans Snap.',
+            'message' => $response->json('error_messages.0')
+                ?? $response->json('error')
+                ?? 'Gagal membuat transaksi Midtrans Snap.',
         ];
     }
 
@@ -147,8 +149,8 @@ class MidtransService
 
     public function verifySignature(string $orderId, string $statusCode, string $grossAmount, string $signatureKey): bool
     {
-        $serverKey = config('services.midtrans.server_key');
-        $expected = hash('sha512', $orderId.$statusCode.$grossAmount.$serverKey);
+        $signingKey = (string) (config('services.midtrans.signature_key') ?: config('services.midtrans.server_key'));
+        $expected = hash('sha512', $orderId.$statusCode.$grossAmount.$signingKey);
 
         return hash_equals($expected, $signatureKey);
     }
