@@ -1,10 +1,15 @@
 <?php
 
 use App\Http\Controllers\Admin\BookingController as AdminBookingController;
+use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\CourtController as AdminCourtController;
 use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\NotificationController as AdminNotificationController;
+use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
+use App\Http\Controllers\Admin\ScheduleController as AdminScheduleController;
+use App\Http\Controllers\Admin\SettingController as AdminSettingController;
 use App\Http\Controllers\Admin\VenueController as AdminVenueController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookingController;
@@ -68,6 +73,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/my-bookings', [BookingController::class, 'myBookings'])->name('bookings.index');
     Route::get('/bookings/{booking:booking_code}', [BookingController::class, 'show'])->name('bookings.show');
     Route::post('/bookings/{booking:booking_code}/pay', [BookingController::class, 'confirmPayment'])->name('bookings.pay');
+    Route::post('/bookings/{booking:booking_code}/pay-remaining', [BookingController::class, 'payRemaining'])->name('bookings.pay-remaining');
     Route::post('/bookings/{booking:booking_code}/reschedule', [BookingController::class, 'reschedule'])->name('bookings.reschedule');
     Route::post('/bookings/{booking:booking_code}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel');
     Route::post('/bookings/{booking:booking_code}/review', [ReviewController::class, 'store'])->name('reviews.store');
@@ -77,12 +83,23 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
+    Route::get('/categories', [AdminCategoryController::class, 'index'])->name('categories.index');
+    Route::post('/categories', [AdminCategoryController::class, 'store'])->name('categories.store');
+    Route::match(['put', 'patch'], '/categories/{category}', [AdminCategoryController::class, 'update'])->name('categories.update');
+    Route::delete('/categories/{category}', [AdminCategoryController::class, 'destroy'])->name('categories.destroy');
+
     Route::get('/venues', [AdminVenueController::class, 'index'])->name('venues.index');
     Route::post('/venues', [AdminVenueController::class, 'store'])->name('venues.store');
+    Route::match(['put', 'patch'], '/venues/{venue}', [AdminVenueController::class, 'update'])->name('venues.update');
     Route::delete('/venues/{venue}', [AdminVenueController::class, 'destroy'])->name('venues.destroy');
 
     Route::post('/venues/{venue}/courts', [AdminCourtController::class, 'store'])->name('courts.store');
+    Route::match(['put', 'patch'], '/courts/{court}', [AdminCourtController::class, 'update'])->name('courts.update');
     Route::delete('/courts/{court}', [AdminCourtController::class, 'destroy'])->name('courts.destroy');
+
+    Route::get('/schedules', [AdminScheduleController::class, 'index'])->name('schedules.index');
+    Route::post('/schedules/blocks', [AdminScheduleController::class, 'storeBlock'])->name('schedules.blocks.store');
+    Route::delete('/schedules/blocks/{courtBlock}', [AdminScheduleController::class, 'destroyBlock'])->name('schedules.blocks.destroy');
 
     Route::get('/bookings', [AdminBookingController::class, 'index'])->name('bookings.index');
     Route::patch('/bookings/{booking}/status', [AdminBookingController::class, 'updateStatus'])->name('bookings.status');
@@ -91,4 +108,14 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::patch('/reviews/{review}/toggle', [AdminReviewController::class, 'toggleVisibility'])->name('reviews.toggle');
 
     Route::get('/customers', [AdminCustomerController::class, 'index'])->name('customers.index');
+    Route::patch('/customers/{user}/toggle', [AdminCustomerController::class, 'toggleStatus'])->name('customers.toggle');
+
+    Route::get('/notifications', [AdminNotificationController::class, 'index'])->name('notifications.index');
+    Route::patch('/notifications/{notification}/read', [AdminNotificationController::class, 'markAsRead'])->name('notifications.read');
+    Route::post('/notifications/read-all', [AdminNotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
+
+    Route::get('/settings', [AdminSettingController::class, 'index'])->name('settings.index');
+    Route::match(['put', 'patch'], '/settings', [AdminSettingController::class, 'update'])->name('settings.update');
+
+    Route::get('/reports/bookings/csv', [AdminReportController::class, 'exportBookingsCsv'])->name('reports.bookings.csv');
 });

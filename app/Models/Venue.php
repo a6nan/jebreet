@@ -12,11 +12,12 @@ class Venue extends Model
         'open_time', 'close_time', 'facilities', 'description',
         'reschedule_policy', 'cancellation_policy',
         'allow_reschedule', 'reschedule_deadline_hours', 'allow_cancellation',
-        'image', 'is_active',
+        'image', 'gallery', 'is_active',
     ];
 
     protected $casts = [
         'facilities' => 'array',
+        'gallery' => 'array',
         'allow_reschedule' => 'boolean',
         'allow_cancellation' => 'boolean',
         'is_active' => 'boolean',
@@ -56,5 +57,14 @@ class Venue extends Model
         return str_starts_with($this->image, 'http')
             ? $this->image
             : asset('storage/'.$this->image);
+    }
+
+    public function getGalleryUrlsAttribute(): array
+    {
+        return collect($this->gallery ?? [])
+            ->filter()
+            ->map(fn (string $path) => str_starts_with($path, 'http') ? $path : asset('storage/'.$path))
+            ->values()
+            ->all();
     }
 }

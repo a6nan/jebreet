@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'email_verified_at', 'password', 'role', 'google_id', 'avatar', 'phone', 'otp_code', 'otp_expires_at'])]
+#[Fillable(['name', 'email', 'email_verified_at', 'password', 'role', 'is_active', 'points', 'google_id', 'avatar', 'phone', 'otp_code', 'otp_expires_at'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -29,7 +29,26 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'otp_expires_at' => 'datetime',
+            'is_active' => 'boolean',
+            'points' => 'integer',
         ];
+    }
+
+    public function getBadgeAttribute(): string
+    {
+        $bookingCount = $this->bookings()
+            ->whereIn('booking_status', ['confirmed', 'completed'])
+            ->count();
+
+        if ($bookingCount >= 10 || ($this->points ?? 0) >= 500) {
+            return 'MVP Legend';
+        }
+
+        if ($bookingCount >= 3 || ($this->points ?? 0) >= 100) {
+            return 'Regular Player';
+        }
+
+        return 'Rookie';
     }
 
     public function bookings(): HasMany

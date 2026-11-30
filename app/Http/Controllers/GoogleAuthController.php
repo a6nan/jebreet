@@ -29,6 +29,12 @@ class GoogleAuthController extends Controller
             ->first();
 
         if ($user) {
+            if (! $user->is_active) {
+                return redirect('/login')->withErrors([
+                    'email' => 'Akun Anda telah dinonaktifkan oleh admin.',
+                ]);
+            }
+
             $user->update([
                 'google_id' => $googleUser->getId(),
                 'avatar' => $googleUser->getAvatar(),

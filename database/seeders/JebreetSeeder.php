@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Booking;
 use App\Models\Court;
 use App\Models\Review;
+use App\Models\SportCategory;
 use App\Models\User;
 use App\Models\Venue;
 use Illuminate\Database\Seeder;
@@ -14,6 +15,28 @@ class JebreetSeeder extends Seeder
 {
     public function run(): void
     {
+        if (SportCategory::count() === 0) {
+            $categories = [
+                ['name' => 'Futsal', 'slug' => 'futsal', 'icon' => '⚽'],
+                ['name' => 'Badminton', 'slug' => 'badminton', 'icon' => '🏸'],
+                ['name' => 'Padel', 'slug' => 'padel', 'icon' => '🎾'],
+                ['name' => 'Tenis', 'slug' => 'tenis', 'icon' => '🎾'],
+                ['name' => 'Basket', 'slug' => 'basket', 'icon' => '🏀'],
+                ['name' => 'Mini Soccer', 'slug' => 'mini_soccer', 'icon' => '⚽'],
+            ];
+
+            foreach ($categories as $category) {
+                SportCategory::firstOrCreate(
+                    ['slug' => $category['slug']],
+                    [
+                        'name' => $category['name'],
+                        'icon' => $category['icon'],
+                        'is_active' => true,
+                    ]
+                );
+            }
+        }
+
         $admin = User::updateOrCreate(
             ['email' => 'jebreetcourt@gmail.com'],
             [
@@ -75,6 +98,8 @@ class JebreetSeeder extends Seeder
                 'surface_type' => 'Rumput Sintetis',
                 'price_per_hour' => 120000,
                 'weekend_price_per_hour' => 150000,
+                'happy_hour_discount_percent' => 20,
+                'peak_hour_surcharge_percent' => 15,
                 'capacity' => 10,
                 'is_active' => true,
             ]
@@ -87,6 +112,8 @@ class JebreetSeeder extends Seeder
                 'surface_type' => 'Vinyl Karpet',
                 'price_per_hour' => 45000,
                 'weekend_price_per_hour' => 55000,
+                'happy_hour_discount_percent' => 20,
+                'peak_hour_surcharge_percent' => 15,
                 'capacity' => 4,
                 'is_active' => true,
             ]
@@ -99,6 +126,8 @@ class JebreetSeeder extends Seeder
                 'surface_type' => 'Vinyl Karpet',
                 'price_per_hour' => 45000,
                 'weekend_price_per_hour' => 55000,
+                'happy_hour_discount_percent' => 20,
+                'peak_hour_surcharge_percent' => 15,
                 'capacity' => 4,
                 'is_active' => true,
             ]
@@ -132,6 +161,8 @@ class JebreetSeeder extends Seeder
                 'surface_type' => 'Turf Pro Padel',
                 'price_per_hour' => 250000,
                 'weekend_price_per_hour' => 300000,
+                'happy_hour_discount_percent' => 20,
+                'peak_hour_surcharge_percent' => 15,
                 'capacity' => 4,
                 'is_active' => true,
             ]
@@ -144,6 +175,8 @@ class JebreetSeeder extends Seeder
                 'surface_type' => 'Acrylic Hardcourt',
                 'price_per_hour' => 140000,
                 'weekend_price_per_hour' => 170000,
+                'happy_hour_discount_percent' => 20,
+                'peak_hour_surcharge_percent' => 15,
                 'capacity' => 4,
                 'is_active' => true,
             ]
@@ -177,6 +210,8 @@ class JebreetSeeder extends Seeder
                 'surface_type' => 'Kayu Parquet',
                 'price_per_hour' => 160000,
                 'weekend_price_per_hour' => 190000,
+                'happy_hour_discount_percent' => 20,
+                'peak_hour_surcharge_percent' => 15,
                 'capacity' => 10,
                 'is_active' => true,
             ]
@@ -189,6 +224,8 @@ class JebreetSeeder extends Seeder
                 'surface_type' => 'Rumput Sintetis',
                 'price_per_hour' => 350000,
                 'weekend_price_per_hour' => 420000,
+                'happy_hour_discount_percent' => 20,
+                'peak_hour_surcharge_percent' => 15,
                 'capacity' => 14,
                 'is_active' => true,
             ]

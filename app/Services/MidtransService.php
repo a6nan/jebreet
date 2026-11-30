@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Models\Booking;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 
 class MidtransService
@@ -12,7 +14,7 @@ class MidtransService
         return filter_var(config('services.midtrans.is_production'), FILTER_VALIDATE_BOOLEAN);
     }
 
-    public function createSnapTransaction(Booking $booking): array
+    public function createSnapTransaction(Booking $booking, ?float $overrideAmount = null, string $suffix = ''): array
     {
         $serverKey = (string) config('services.midtrans.server_key');
         if ($serverKey === '') {
@@ -26,7 +28,9 @@ class MidtransService
             ? 'https://app.midtrans.com/snap/v1/transactions'
             : 'https://app.sandbox.midtrans.com/snap/v1/transactions';
 
-        $grossAmount = (int) round($booking->paid_amount);
+        $grossAmount = (int) round($overrideAmount ?? $booking->paid_amount);
+        $orderId = $booking->booking_code.$suffix;
+        $paymentLabel = $suffix === '-PELUNASAN' ? 'PELUNASAN' : strtoupper($booking->payment_type);
 
         $methodMap = [
             'QRIS' => ['other_qris', 'gopay', 'shopeepay'],
@@ -38,7 +42,7 @@ class MidtransService
 
         $payload = [
             'transaction_details' => [
-                'order_id' => $booking->booking_code,
+                'order_id' => $orderId,
                 'gross_amount' => $grossAmount,
             ],
             'customer_details' => [
@@ -51,7 +55,7 @@ class MidtransService
                     'id' => 'COURT-'.$booking->court_id,
                     'price' => $grossAmount,
                     'quantity' => 1,
-                    'name' => substr("{$booking->court->venue->name} - {$booking->court->name} (".strtoupper($booking->payment_type).')', 0, 50),
+                    'name' => substr("{$booking->court->venue->name} - {$booking->court->name} ({$paymentLabel})", 0, 50),
                 ],
             ],
             'expiry' => [
@@ -73,8 +77,13 @@ class MidtransService
             ->post($endpoint, $payload);
 
         if ($response->successful() && isset($response['token'])) {
+            $booking->update([
+                'midtrans_order_id' => $orderId,
+            ]);
+
             return [
                 'success' => true,
+                'order_id' => $orderId,
                 'snap_token' => $response['token'],
                 'redirect_url' => $response['redirect_url'] ?? null,
             ];
@@ -118,29 +127,56 @@ class MidtransService
         ];
     }
 
-    public function applyTransactionStatus(Booking $booking, string $transactionStatus, string $fraudStatus = ''): void
+    public function applyTransactionStatus(Booking $booking, string $transactionStatus, string $fraudStatus = '', ?string $orderId = null): void
     {
-        if ($transactionStatus === 'capture') {
-            if ($fraudStatus === 'accept') {
-                $this->markAsPaid($booking);
+        $isPelunasan = $orderId !== null && str_ends_with($orderId, '-PELUNASAN');
+
+        DB::transaction(function () use ($booking, $transactionStatus, $fraudStatus, $isPelunasan, $orderId) {
+            $locked = Booking::lockForUpdate()->findOrFail($booking->id);
+            $previousStatus = $locked->payment_status;
+
+            if ($transactionStatus === 'capture') {
+                if ($fraudStatus === 'accept') {
+                    $this->markAsPaid($locked, $isPelunasan, $orderId);
+                }
+            } elseif ($transactionStatus === 'settlement') {
+                $this->markAsPaid($locked, $isPelunasan, $orderId);
+            } elseif ($transactionStatus === 'expire' && ! $isPelunasan) {
+                $locked->update([
+                    'payment_status' => 'expired',
+                    'booking_status' => 'cancelled',
+                ]);
+            } elseif (in_array($transactionStatus, ['cancel', 'deny'], true) && ! $isPelunasan) {
+                $locked->update([
+                    'payment_status' => 'failed',
+                    'booking_status' => 'cancelled',
+                ]);
             }
-        } elseif ($transactionStatus === 'settlement') {
-            $this->markAsPaid($booking);
-        } elseif ($transactionStatus === 'expire') {
-            $booking->update([
-                'payment_status' => 'expired',
-                'booking_status' => 'cancelled',
-            ]);
-        } elseif (in_array($transactionStatus, ['cancel', 'deny'], true)) {
-            $booking->update([
-                'payment_status' => 'failed',
-                'booking_status' => 'cancelled',
-            ]);
-        }
+
+            if ($previousStatus !== 'paid' && $locked->payment_status === 'paid' && $locked->points_earned > 0) {
+                User::where('id', $locked->user_id)->increment('points', $locked->points_earned);
+            }
+        });
+
+        $booking->refresh();
     }
 
-    private function markAsPaid(Booking $booking): void
+    private function markAsPaid(Booking $booking, bool $isPelunasan = false, ?string $orderId = null): void
     {
+        if ($isPelunasan) {
+            $payload = [
+                'paid_amount' => $booking->total_price,
+                'payment_status' => 'paid',
+                'booking_status' => 'confirmed',
+            ];
+            if ($orderId) {
+                $payload['midtrans_order_id'] = $orderId;
+            }
+            $booking->update($payload);
+
+            return;
+        }
+
         $booking->update([
             'payment_status' => $booking->payment_type === 'dp' ? 'dp_paid' : 'paid',
             'booking_status' => 'confirmed',
