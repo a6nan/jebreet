@@ -18,6 +18,7 @@ return new class extends Migration
             $table->string('sport_type', 50)->index();
             $table->string('surface_type', 50)->nullable();
             $table->decimal('price_per_hour', 12, 2);
+            $table->decimal('weekend_price_per_hour', 12, 2)->nullable();
             $table->unsignedInteger('capacity')->default(10);
             $table->boolean('is_active')->default(true);
             $table->timestamps();

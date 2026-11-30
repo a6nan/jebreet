@@ -1,26 +1,23 @@
 <!DOCTYPE html>
 <html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <title>Admin Dashboard - Jebreet</title>
-</head>
+<head><meta charset="UTF-8"><title>Dashboard Admin - JEBREET!</title></head>
 <body>
-    <h1>Dashboard Admin Jebreet</h1>
-    <p>Login sebagai: <strong>{{ auth()->user()->name }}</strong> ({{ auth()->user()->email }})</p>
-
+    <h1>Dashboard Admin JEBREET!</h1>
+    <nav>
+        <a href="{{ route('admin.dashboard') }}">Dashboard</a> |
+        <a href="{{ route('admin.bookings.index') }}">Kelola Bookings</a> |
+        <a href="{{ route('admin.venues.index') }}">Kelola Venue & Lapangan</a> |
+        <a href="{{ route('admin.customers.index') }}">Data Pelanggan</a> |
+        <a href="{{ route('admin.reviews.index') }}">Moderasi Ulasan</a> |
+        <a href="{{ route('home') }}">Halaman Depan</a>
+    </nav>
+    <hr>
     <ul>
         <li>Total Venue: {{ $totalVenues }}</li>
-        <li>Total Lapangan (Courts): {{ $totalCourts }}</li>
-        <li>Total Reservasi (Bookings): {{ $totalBookings }}</li>
-        <li>Total Room Matchmaking: {{ $totalMatches }}</li>
-        <li>Total Pengguna: {{ $totalUsers }}</li>
+        <li>Total Lapangan: {{ $totalCourts }}</li>
+        <li>Total Bookings: {{ $totalBookings }}</li>
+        <li>Total Main Bersama: {{ $totalMatches }}</li>
+        <li>Total Pelanggan: {{ $totalUsers }}</li>
     </ul>
-
-    <hr>
-    <a href="{{ route('home') }}">Lihat Halaman Depan</a> |
-    <form method="POST" action="{{ route('logout') }}" style="display:inline;">
-        @csrf
-        <button type="submit">Logout</button>
-    </form>
 </body>
 </html>

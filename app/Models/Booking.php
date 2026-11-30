@@ -9,15 +9,24 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class Booking extends Model
 {
     protected $fillable = [
-        'booking_code', 'user_id', 'court_id', 'booking_date',
-        'start_time', 'end_time', 'total_price',
-        'payment_status', 'booking_status',
-        'payment_method', 'payment_reference', 'notes',
+        'booking_code', 'user_id', 'court_id',
+        'customer_name', 'customer_phone', 'customer_email',
+        'booking_date', 'start_time', 'end_time', 'duration_hours',
+        'subtotal_price', 'addons', 'addons_total', 'voucher_code', 'discount_amount', 'total_price',
+        'payment_type', 'paid_amount', 'payment_status', 'payment_expires_at', 'booking_status',
+        'payment_method', 'payment_proof', 'snap_token', 'duitku_reference', 'payment_url',
+        'reschedule_count', 'notes',
     ];
 
     protected $casts = [
         'booking_date' => 'date',
+        'addons' => 'array',
+        'addons_total' => 'decimal:2',
+        'subtotal_price' => 'decimal:2',
+        'discount_amount' => 'decimal:2',
         'total_price' => 'decimal:2',
+        'paid_amount' => 'decimal:2',
+        'payment_expires_at' => 'datetime',
     ];
 
     public function user(): BelongsTo
@@ -30,8 +39,8 @@ class Booking extends Model
         return $this->belongsTo(Court::class);
     }
 
-    public function sportMatch(): HasOne
+    public function review(): HasOne
     {
-        return $this->hasOne(SportMatch::class);
+        return $this->hasOne(Review::class);
     }
 }

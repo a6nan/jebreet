@@ -1,0 +1,155 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Booking;
+use Illuminate\Support\Facades\Http;
+
+class MidtransService
+{
+    public function isProduction(): bool
+    {
+        return filter_var(config('services.midtrans.is_production'), FILTER_VALIDATE_BOOLEAN);
+    }
+
+    public function createSnapTransaction(Booking $booking): array
+    {
+        $serverKey = (string) config('services.midtrans.server_key');
+        if ($serverKey === '') {
+            return [
+                'success' => false,
+                'message' => 'MIDTRANS_SERVER_KEY belum dikonfigurasi.',
+            ];
+        }
+
+        $endpoint = $this->isProduction()
+            ? 'https://app.midtrans.com/snap/v1/transactions'
+            : 'https://app.sandbox.midtrans.com/snap/v1/transactions';
+
+        $grossAmount = (int) round($booking->paid_amount);
+
+        $methodMap = [
+            'QRIS' => ['other_qris', 'gopay', 'shopeepay'],
+            'BCA_VA' => ['bca_va'],
+            'MANDIRI_VA' => ['echannel'],
+            'BRI_VA' => ['bri_va'],
+            'BNI_VA' => ['bni_va'],
+        ];
+
+        $payload = [
+            'transaction_details' => [
+                'order_id' => $booking->booking_code,
+                'gross_amount' => $grossAmount,
+            ],
+            'customer_details' => [
+                'first_name' => $booking->customer_name,
+                'email' => $booking->customer_email,
+                'phone' => $booking->customer_phone,
+            ],
+            'item_details' => [
+                [
+                    'id' => 'COURT-'.$booking->court_id,
+                    'price' => $grossAmount,
+                    'quantity' => 1,
+                    'name' => substr("{$booking->court->venue->name} - {$booking->court->name} (".strtoupper($booking->payment_type).')', 0, 50),
+                ],
+            ],
+            'expiry' => [
+                'unit' => 'minutes',
+                'duration' => 15,
+            ],
+            'callbacks' => [
+                'finish' => route('bookings.show', $booking),
+            ],
+        ];
+
+        if (isset($methodMap[$booking->payment_method])) {
+            $payload['enabled_payments'] = $methodMap[$booking->payment_method];
+        }
+
+        $response = Http::withBasicAuth($serverKey, '')
+            ->acceptJson()
+            ->timeout(15)
+            ->post($endpoint, $payload);
+
+        if ($response->successful() && isset($response['token'])) {
+            return [
+                'success' => true,
+                'snap_token' => $response['token'],
+                'redirect_url' => $response['redirect_url'] ?? null,
+            ];
+        }
+
+        return [
+            'success' => false,
+            'message' => $response->json('error_messages.0') ?? 'Gagal membuat transaksi Midtrans Snap.',
+        ];
+    }
+
+    public function getTransactionStatus(string $orderId): array
+    {
+        $serverKey = (string) config('services.midtrans.server_key');
+        if ($serverKey === '') {
+            return ['success' => false, 'message' => 'MIDTRANS_SERVER_KEY belum dikonfigurasi.'];
+        }
+
+        $baseUrl = $this->isProduction()
+            ? 'https://api.midtrans.com/v2'
+            : 'https://api.sandbox.midtrans.com/v2';
+
+        $response = Http::withBasicAuth($serverKey, '')
+            ->acceptJson()
+            ->timeout(15)
+            ->get("{$baseUrl}/{$orderId}/status");
+
+        if ($response->successful()) {
+            return [
+                'success' => true,
+                'transaction_status' => (string) $response->json('transaction_status', ''),
+                'fraud_status' => (string) $response->json('fraud_status', ''),
+            ];
+        }
+
+        return [
+            'success' => false,
+            'message' => $response->json('status_message') ?? 'Transaksi belum ditemukan di Midtrans.',
+        ];
+    }
+
+    public function applyTransactionStatus(Booking $booking, string $transactionStatus, string $fraudStatus = ''): void
+    {
+        if ($transactionStatus === 'capture') {
+            if ($fraudStatus === 'accept') {
+                $this->markAsPaid($booking);
+            }
+        } elseif ($transactionStatus === 'settlement') {
+            $this->markAsPaid($booking);
+        } elseif ($transactionStatus === 'expire') {
+            $booking->update([
+                'payment_status' => 'expired',
+                'booking_status' => 'cancelled',
+            ]);
+        } elseif (in_array($transactionStatus, ['cancel', 'deny'], true)) {
+            $booking->update([
+                'payment_status' => 'failed',
+                'booking_status' => 'cancelled',
+            ]);
+        }
+    }
+
+    private function markAsPaid(Booking $booking): void
+    {
+        $booking->update([
+            'payment_status' => $booking->payment_type === 'dp' ? 'dp_paid' : 'paid',
+            'booking_status' => 'confirmed',
+        ]);
+    }
+
+    public function verifySignature(string $orderId, string $statusCode, string $grossAmount, string $signatureKey): bool
+    {
+        $serverKey = config('services.midtrans.server_key');
+        $expected = hash('sha512', $orderId.$statusCode.$grossAmount.$serverKey);
+
+        return hash_equals($expected, $signatureKey);
+    }
+}

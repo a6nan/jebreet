@@ -7,6 +7,10 @@
 <body>
     <h1>Login Jebreet</h1>
 
+    @if (session('status'))
+        <p style="color: green;">{{ session('status') }}</p>
+    @endif
+
     @if ($errors->any())
         <p style="color: red;">{{ $errors->first() }}</p>
     @endif
@@ -33,7 +37,7 @@
     </form>
 
     <hr>
-
+    <p><a href="{{ route('password.request') }}">Lupa password?</a></p>
     <a href="{{ route('auth.google') }}">Login dengan Google</a>
 
     <p>Belum punya akun? <a href="{{ route('register') }}">Daftar di sini</a></p>

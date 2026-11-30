@@ -11,7 +11,7 @@ class SportMatch extends Model
     protected $table = 'matches';
 
     protected $fillable = [
-        'creator_id', 'booking_id', 'sport_type', 'title',
+        'creator_id', 'booking_id', 'venue_id', 'sport_type', 'title',
         'match_type', 'skill_level', 'match_date',
         'start_time', 'end_time', 'max_players',
         'cost_per_person', 'status', 'description',
@@ -25,6 +25,11 @@ class SportMatch extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'creator_id');
+    }
+
+    public function venue(): BelongsTo
+    {
+        return $this->belongsTo(Venue::class);
     }
 
     public function booking(): BelongsTo
