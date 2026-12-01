@@ -43,7 +43,7 @@
         </div>
 
         <div class="mt-8 flex items-center justify-center">
-            <img src="{{ asset('assets/figma/home/ef7c1.png') }}" alt="Aplikasi Jebreet di Perangkat" class="w-full max-w-[600px] h-auto object-contain rounded-[16px]">
+            <img src="{{ asset('assets/figma/home/ef7c1.webp') }}" alt="Aplikasi Jebreet di Perangkat" class="w-full max-w-[600px] h-auto object-contain rounded-[16px]">
         </div>
     </div>
 
@@ -187,7 +187,7 @@
                         class="mt-[16px] w-full h-[50px] bg-white border-[1.5px] border-[#d9dcd9] rounded-[14px] flex items-center justify-center gap-[14px] hover:bg-slate-50 transition-colors"
                     >
                         <div class="relative w-[22px] h-[22px] overflow-hidden shrink-0">
-                            <img src="{{ asset('assets/figma/auth/453b1.png') }}" alt="Google" class="absolute h-[3303.23%] left-[-935.48%] max-w-none top-[-2529.03%] w-[4954.84%]">
+                            <img src="{{ asset('assets/figma/auth/453b1.webp') }}" alt="Google" class="absolute h-[3303.23%] left-[-935.48%] max-w-none top-[-2529.03%] w-[4954.84%]">
                         </div>
                         <span class="font-medium text-[15px] leading-[22px] text-[#111513]">Masuk dengan Google</span>
                     </a>

@@ -1,6 +1,6 @@
 <svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24.8371" height="24.8361" viewBox="0 0 24.8371 24.8361" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g id="Group">
-<path id="Vector" d="M22.5216 6.58446C25.744 12.1646 23.8318 19.3 18.2516 22.5211C12.6715 25.7423 5.53614 23.8313 2.31497 18.2511C-0.906192 12.671 1.00481 5.53446 6.58497 2.31445C12.1651 -0.905545 19.3005 1.00429 22.5216 6.58446Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="black"/>
-<path id="Vector_2" d="M23.455 16.2001C17.638 12.3478 14.6093 7.10012 14.6606 0.968122M10.176 23.8675C9.74664 16.9025 6.71797 11.656 1.38164 8.63546" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="black"/>
+<path id="Vector" d="M22.5216 6.58446C25.744 12.1646 23.8318 19.3 18.2516 22.5211C12.6715 25.7423 5.53614 23.8313 2.31497 18.2511C-0.906192 12.671 1.00481 5.53446 6.58497 2.31445C12.1651 -0.905545 19.3005 1.00429 22.5216 6.58446Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="black"/>
+<path id="Vector_2" d="M23.455 16.2001C17.638 12.3478 14.6093 7.10012 14.6606 0.968122M10.176 23.8675C9.74664 16.9025 6.71797 11.656 1.38164 8.63546" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="black"/>
 </g>
 </svg>

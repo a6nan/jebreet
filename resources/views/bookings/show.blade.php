@@ -34,59 +34,79 @@
         @endif
 
         {{-- 2. E-TICKET HEADER CARD --}}
-        <section class="bg-[#073f36] rounded-[22px] p-[22px] md:p-[32px] text-[#f7f6f0] shadow-[0px_8px_24px_0px_rgba(7,63,54,0.14)]">
-            <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-[18px]">
-                <div>
-                    <div class="flex flex-wrap items-center gap-[8px]">
-                        <span class="px-[10px] py-[3px] rounded-full bg-[#dbe6b7] text-[#073f36] font-['Poppins',sans-serif] font-bold text-[11px]">
-                            E-TICKET
-                        </span>
-                        <span class="px-[10px] py-[3px] rounded-full bg-white/15 text-white font-semibold text-[11px]">
-                            {{ strtoupper($booking->booking_status) }}
-                        </span>
-                        <span class="px-[10px] py-[3px] rounded-full bg-white/15 text-[#dbe6b7] font-semibold text-[11px]">
-                            {{ strtoupper($booking->payment_status) }}
-                        </span>
-                    </div>
-
-                    <h1 class="mt-[10px] font-['Poppins',sans-serif] font-bold text-[22px] md:text-[30px] leading-[1.2] text-white">
-                        Detail &amp; E-Ticket: {{ $booking->booking_code }}
-                    </h1>
-                    <p class="mt-[6px] text-[14px] md:text-[15px] text-[#cbdbcb]">
-                        {{ $booking->court->venue->name }} — {{ $booking->court->name }}
-                    </p>
+        <section class="bg-[#073f36] rounded-[22px] p-[20px] sm:p-[24px] md:p-[30px] text-[#f7f6f0] shadow-[0px_8px_24px_0px_rgba(7,63,54,0.14)]">
+            {{-- Top Row: Kode E-Ticket & Status --}}
+            <div class="flex flex-wrap items-center justify-between gap-[10px]">
+                <div class="inline-flex items-center gap-[8px]">
+                    <span class="px-[10px] py-[3px] rounded-full bg-[#dbe6b7] text-[#073f36] font-['Poppins',sans-serif] font-bold text-[11px] tracking-wide">
+                        E-TICKET
+                    </span>
+                    <span class="font-['Poppins',sans-serif] font-bold text-[13px] md:text-[14px] text-white tracking-wide whitespace-nowrap">
+                        {{ $booking->booking_code }}
+                    </span>
                 </div>
 
-                <div class="rounded-[16px] bg-white/10 border border-white/15 px-[18px] py-[14px] shrink-0 md:text-right">
-                    <p class="text-[11px] text-[#cbdbcb]">Total Tagihan</p>
-                    <p class="font-['Poppins',sans-serif] font-bold text-[22px] md:text-[26px] text-white">
-                        Rp {{ number_format($booking->total_price) }}
-                    </p>
-                    <p class="text-[12px] text-[#dbe6b7]">
-                        Dibayar: Rp {{ number_format($booking->paid_amount) }} ({{ strtoupper($booking->payment_type) }})
-                    </p>
+                <div class="flex items-center gap-[6px]">
+                    <span class="px-[10px] py-[3px] rounded-full bg-white/15 text-white font-semibold text-[11px]">
+                        {{ strtoupper($booking->booking_status) }}
+                    </span>
+                    <span class="px-[10px] py-[3px] rounded-full bg-white/15 text-[#dbe6b7] font-semibold text-[11px]">
+                        {{ strtoupper($booking->payment_status) }}
+                    </span>
                 </div>
             </div>
 
-            <div class="mt-[20px] pt-[18px] border-t border-white/15 grid grid-cols-1 sm:grid-cols-3 gap-[14px] text-[13px]">
-                <div>
-                    <p class="text-[#cbdbcb] text-[11px]">Jadwal Bermain</p>
-                    <p class="font-semibold text-white mt-0.5">
-                        {{ $booking->booking_date->format('d M Y') }}, {{ substr($booking->start_time,0,5) }} - {{ substr($booking->end_time,0,5) }} ({{ $booking->duration_hours }} jam)
+            {{-- Venue & Court Title --}}
+            <div class="mt-[14px]">
+                <h1 class="font-['Poppins',sans-serif] font-bold text-[22px] sm:text-[26px] md:text-[30px] leading-[1.2] text-white">
+                    {{ $booking->court->venue->name }}
+                </h1>
+                <p class="mt-[4px] text-[13px] md:text-[15px] text-[#cbdbcb]">
+                    {{ $booking->court->name }}
+                </p>
+            </div>
+
+            {{-- Scannable 4-Point Key Info Grid --}}
+            <div class="mt-[18px] grid grid-cols-2 lg:grid-cols-4 gap-[10px] md:gap-[12px]">
+                <div class="rounded-[14px] bg-white/10 border border-white/10 px-[14px] py-[11px]">
+                    <p class="text-[11px] text-[#cbdbcb]">Tanggal Main</p>
+                    <p class="mt-[2px] font-['Poppins',sans-serif] font-semibold text-[14px] md:text-[15px] text-white">
+                        {{ $booking->booking_date->format('d M Y') }}
                     </p>
                 </div>
-                <div>
-                    <p class="text-[#cbdbcb] text-[11px]">Pemesan</p>
-                    <p class="font-semibold text-white mt-0.5">
-                        {{ $booking->customer_name }} ({{ $booking->customer_phone }})
+
+                <div class="rounded-[14px] bg-white/10 border border-white/10 px-[14px] py-[11px]">
+                    <p class="text-[11px] text-[#cbdbcb]">Jam &amp; Durasi</p>
+                    <p class="mt-[2px] font-['Poppins',sans-serif] font-semibold text-[14px] md:text-[15px] text-white">
+                        {{ substr($booking->start_time, 0, 5) }} - {{ substr($booking->end_time, 0, 5) }}
+                        <span class="text-[12px] font-normal text-[#dbe6b7]">({{ $booking->duration_hours }}j)</span>
                     </p>
                 </div>
-                <div>
-                    <p class="text-[#cbdbcb] text-[11px]">Lokasi Venue</p>
-                    <p class="font-semibold text-white mt-0.5 truncate">
-                        {{ $booking->court->venue->city }} — {{ $booking->court->venue->address }}
+
+                <div class="rounded-[14px] bg-white/10 border border-white/10 px-[14px] py-[11px]">
+                    <p class="text-[11px] text-[#cbdbcb]">Total ({{ strtoupper($booking->payment_type) }})</p>
+                    <p class="mt-[2px] font-['Poppins',sans-serif] font-bold text-[14px] md:text-[15px] text-[#dbe6b7]">
+                        Rp {{ number_format($booking->total_price) }}
                     </p>
                 </div>
+
+                <div class="rounded-[14px] bg-white/10 border border-white/10 px-[14px] py-[11px]">
+                    <p class="text-[11px] text-[#cbdbcb]">Pemesan</p>
+                    <p class="mt-[2px] font-['Poppins',sans-serif] font-semibold text-[14px] md:text-[15px] text-white truncate">
+                        {{ $booking->customer_name }}
+                    </p>
+                    <p class="text-[11px] text-[#cbdbcb]">{{ $booking->customer_phone }}</p>
+                </div>
+            </div>
+
+            {{-- Location Footer --}}
+            <div class="mt-[14px] pt-[12px] border-t border-white/15 flex flex-wrap items-center justify-between gap-[8px] text-[12px] md:text-[13px] text-[#cbdbcb]">
+                <span>{{ $booking->court->venue->address }}, {{ $booking->court->venue->city }}</span>
+                @if($booking->court->venue->maps_url)
+                    <a href="{{ $booking->court->venue->maps_url }}" target="_blank" class="font-semibold text-[#dbe6b7] hover:underline whitespace-nowrap">
+                        Buka Peta &rarr;
+                    </a>
+                @endif
             </div>
         </section>
 
