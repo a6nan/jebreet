@@ -16,80 +16,115 @@
     @include('partials.public-navbar', ['active' => 'home', 'transparentOnTop' => true])
 
     {{-- 2. HERO BANNER --}}
-    <section class="relative w-full h-[185px] md:h-[580px] overflow-hidden">
+    <section class="relative w-full min-h-[340px] sm:min-h-[420px] md:h-[580px] overflow-hidden flex items-center">
         {{-- Mobile Hero Image --}}
-        <img src="{{ asset('assets/figma/home/36ef6.png') }}" alt="Find Your Court Play Your Game" class="md:hidden absolute inset-0 w-full h-full object-cover object-bottom">
+        <img src="{{ asset('assets/figma/home/36ef6.webp') }}" alt="Find Your Court Play Your Game" class="md:hidden absolute inset-0 w-full h-full object-cover object-bottom">
         {{-- Desktop Hero Image --}}
-        <img src="{{ asset('assets/figma/home/b10de.png') }}" alt="Find Your Court Play Your Game" class="hidden md:block absolute inset-0 w-full h-full object-cover object-center">
-        <div class="absolute inset-0 shadow-[inset_0px_4px_3px_0px_rgba(0,0,0,0.25)]"></div>
+        <img src="{{ asset('assets/figma/home/b10de.webp') }}" alt="Find Your Court Play Your Game" class="hidden md:block absolute inset-0 w-full h-full object-cover object-center">
+        <div class="absolute inset-0 bg-gradient-to-r from-[#003f36]/55 via-[#003f36]/20 to-transparent md:bg-none shadow-[inset_0px_4px_3px_0px_rgba(0,0,0,0.25)]"></div>
 
-        <div class="relative z-10 max-w-[1200px] mx-auto px-[13px] md:px-[32px] xl:px-0 pt-[48px] md:pt-[138px]">
-            <h1 class="font-['Poppins',sans-serif] font-bold text-[24px] md:text-[64px] leading-[1.18] bg-gradient-to-br from-white via-[#aacebf] to-[#549d7e] bg-clip-text text-transparent max-w-[225px] md:max-w-[650px]">
+        <div class="relative z-10 w-full max-w-[1200px] mx-auto px-[20px] md:px-[32px] xl:px-0 pt-[64px] pb-[32px] md:pt-[80px] md:pb-0">
+            <h1 class="font-['Poppins',sans-serif] font-bold text-[clamp(30px,7.5vw,64px)] leading-[1.15] bg-gradient-to-br from-white via-[#aacebf] to-[#549d7e] bg-clip-text text-transparent max-w-[92%] sm:max-w-[480px] md:max-w-[650px]">
                 Find Your Court<br>Play Your Game!
             </h1>
 
             {{-- Search Bar --}}
-            <form action="{{ route('venues.explore') }}" method="GET" class="mt-[14px] md:mt-[36px] w-[240px] max-w-full md:w-[579px] h-[34px] md:h-[54px] bg-white/85 border-[0.5px] md:border-[0.6px] border-[#536b61] rounded-[8px] md:rounded-[15px] shadow-[0px_4px_12px_0px_rgba(0,63,54,0.06)] md:shadow-[0px_12px_36px_0px_rgba(0,63,54,0.06)] pl-[12px] md:pl-[27px] pr-[5px] md:pr-[6px] flex items-center gap-[9px] md:gap-[16px]">
-                <img src="{{ asset('assets/figma/home/badab.svg') }}" alt="" class="w-[14px] h-[14px] md:w-[24px] md:h-[24px] shrink-0">
+            <form action="{{ route('venues.explore') }}" method="GET" class="mt-[20px] sm:mt-[26px] md:mt-[36px] w-full max-w-[360px] sm:max-w-[440px] md:max-w-[579px] h-[44px] md:h-[54px] bg-white/90 border-[0.6px] border-[#536b61] rounded-[12px] md:rounded-[15px] shadow-[0px_8px_24px_0px_rgba(0,63,54,0.10)] md:shadow-[0px_12px_36px_0px_rgba(0,63,54,0.06)] pl-[14px] md:pl-[27px] pr-[5px] md:pr-[6px] flex items-center gap-[10px] md:gap-[16px]">
+                <img src="{{ asset('assets/figma/home/badab.svg') }}" alt="" class="w-[18px] h-[18px] md:w-[24px] md:h-[24px] shrink-0">
                 <input
                     type="text"
                     name="q"
                     placeholder="Cari venue atau olahraga . . . ."
-                    class="w-full bg-transparent font-['Poppins',sans-serif] text-[10px] md:text-[15px] text-[#073f36] placeholder:text-[#4b7062] focus:outline-none"
+                    class="w-full bg-transparent font-['Poppins',sans-serif] text-[13px] md:text-[15px] text-[#073f36] placeholder:text-[#4b7062] focus:outline-none"
                 >
-                <button type="submit" aria-label="Cari" class="w-[24px] h-[24px] md:w-[42px] md:h-[42px] rounded-[5px] md:rounded-[9px] bg-[#177b6d] flex items-center justify-center shrink-0 cursor-pointer hover:bg-[#0f5e53] transition-colors">
-                    <img src="{{ asset('assets/figma/home/9a3a2.svg') }}" alt="Cari" class="w-[12px] h-[12px] md:w-[22px] md:h-[22px]">
+                <button type="submit" aria-label="Cari" class="w-[34px] h-[34px] md:w-[42px] md:h-[42px] rounded-[8px] md:rounded-[9px] bg-[#177b6d] flex items-center justify-center shrink-0 cursor-pointer hover:bg-[#0f5e53] transition-colors">
+                    <img src="{{ asset('assets/figma/home/9a3a2.svg') }}" alt="Cari" class="w-[16px] h-[16px] md:w-[22px] md:h-[22px]">
                 </button>
             </form>
         </div>
     </section>
 
     {{-- 3. PILIHAN OLAHRAGA FAVORITMU --}}
-    <section class="max-w-[1200px] mx-auto w-full pt-[16px] md:pt-[56px] pb-[6px] md:pb-[20px]">
-        <div class="px-[20px] md:px-[32px] xl:px-0 flex items-center justify-between">
-            <h2 class="font-['Poppins',sans-serif] font-bold text-[12px] md:text-[28px] leading-[22px] md:leading-[29px] text-[#073f36]">
+    <section class="max-w-[1200px] mx-auto w-full pt-[24px] md:pt-[56px] pb-[10px] md:pb-[20px]">
+        <div class="px-[20px] md:px-[32px] xl:px-0 flex items-center justify-between gap-3">
+            <h2 class="font-['Poppins',sans-serif] font-bold text-[18px] sm:text-[22px] md:text-[28px] leading-[24px] md:leading-[29px] text-[#073f36]">
                 Pilihan Olahraga Favoritmu
             </h2>
-            <a href="{{ route('venues.explore') }}" class="inline-flex items-center gap-[4px] md:gap-[8px] font-['Poppins',sans-serif] font-bold text-[8px] md:text-[14px] text-[#073f36] hover:opacity-80">
+            <a href="{{ route('venues.explore') }}" class="inline-flex items-center gap-[6px] md:gap-[8px] font-['Poppins',sans-serif] font-bold text-[12px] sm:text-[13px] md:text-[14px] text-[#073f36] hover:opacity-80 shrink-0">
                 <span>Lihat Semua</span>
-                <img src="{{ asset('assets/figma/home/0d4fb.svg') }}" alt="" class="w-[10px] h-[10px] md:w-[19px] md:h-[21px]">
+                <img src="{{ asset('assets/figma/home/0d4fb.svg') }}" alt="" class="w-[14px] h-[14px] md:w-[19px] md:h-[21px]">
             </a>
         </div>
 
         @php
             $sportCards = [
-                ['label' => 'Basket', 'slug' => 'basket', 'icon' => 'assets/figma/home/ca918.svg', 'size' => 'w-[28px] h-[28px] md:w-[52px] md:h-[52px]'],
-                ['label' => 'Futsal', 'slug' => 'futsal', 'icon' => 'assets/figma/home/dc865.svg', 'size' => 'w-[30px] h-[30px] md:w-[56px] md:h-[56px]'],
-                ['label' => 'Tennis', 'slug' => 'tenis', 'icon' => 'assets/figma/home/6ef85.svg', 'size' => 'w-[26px] h-[26px] md:w-[49px] md:h-[49px]'],
-                ['label' => 'Padel', 'slug' => 'padel', 'icon' => 'assets/figma/home/5d872.svg', 'size' => 'w-[28px] h-[28px] md:w-[52px] md:h-[52px]'],
-                ['label' => 'Badminton', 'slug' => 'badminton', 'icon' => 'assets/figma/home/84d8b.svg', 'size' => 'w-[24px] h-[24px] md:w-[45px] md:h-[45px]'],
+                ['label' => 'Basket', 'slug' => 'basket', 'icon' => 'assets/figma/home/ca918.svg', 'size' => 'w-[34px] h-[34px] md:w-[52px] md:h-[52px]'],
+                ['label' => 'Futsal', 'slug' => 'futsal', 'icon' => 'assets/figma/home/dc865.svg', 'size' => 'w-[36px] h-[36px] md:w-[56px] md:h-[56px]'],
+                ['label' => 'Tennis', 'slug' => 'tenis', 'icon' => 'assets/figma/home/6ef85.svg', 'size' => 'w-[32px] h-[32px] md:w-[49px] md:h-[49px]'],
+                ['label' => 'Padel', 'slug' => 'padel', 'icon' => 'assets/figma/home/5d872.svg', 'size' => 'w-[34px] h-[34px] md:w-[52px] md:h-[52px]'],
+                ['label' => 'Badminton', 'slug' => 'badminton', 'icon' => 'assets/figma/home/84d8b.svg', 'size' => 'w-[30px] h-[30px] md:w-[45px] md:h-[45px]'],
             ];
         @endphp
 
-        <div class="mt-[6px] md:mt-[22px] px-[20px] md:px-[32px] xl:px-0 flex md:grid md:grid-cols-5 items-center gap-[12px] md:gap-[25px] overflow-x-auto no-scrollbar py-[4px]">
-            @foreach($sportCards as $sport)
-                <a
-                    href="{{ route('venues.explore', ['sport_type' => $sport['slug']]) }}"
-                    class="shrink-0 w-[58px] h-[51px] md:w-full md:h-[112px] rounded-[5px] md:rounded-[16px] bg-[rgba(193,220,201,0.55)] hover:bg-[rgba(193,220,201,0.85)] transition-colors flex flex-col items-center justify-center gap-[2px] md:gap-[8px] px-1"
-                >
-                    <img src="{{ asset($sport['icon']) }}" alt="{{ $sport['label'] }}" class="{{ $sport['size'] }} object-contain opacity-65">
-                    <span class="font-['Inter',sans-serif] font-semibold text-[8px] md:text-[15px] leading-[12px] md:leading-[22px] text-[#073c38]/80 text-center">
-                        {{ $sport['label'] }}
-                    </span>
-                </a>
-            @endforeach
+        <div class="relative mt-[12px] md:mt-[22px]">
+            <div id="sport-carousel" class="px-[20px] md:px-[32px] xl:px-0 flex md:grid md:grid-cols-5 items-center gap-[12px] md:gap-[25px] overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory py-[4px]">
+                @foreach($sportCards as $sport)
+                    <a
+                        href="{{ route('venues.explore', ['sport_type' => $sport['slug']]) }}"
+                        class="snap-start shrink-0 w-[96px] h-[88px] sm:w-[112px] sm:h-[98px] md:w-full md:h-[112px] rounded-[12px] md:rounded-[16px] bg-[rgba(193,220,201,0.55)] hover:bg-[rgba(193,220,201,0.85)] transition-colors flex flex-col items-center justify-center gap-[6px] md:gap-[8px] px-2"
+                    >
+                        <img src="{{ asset($sport['icon']) }}" alt="{{ $sport['label'] }}" class="{{ $sport['size'] }} object-contain opacity-65">
+                        <span class="font-['Inter',sans-serif] font-semibold text-[12px] sm:text-[13px] md:text-[15px] leading-[16px] md:leading-[22px] text-[#073c38]/80 text-center">
+                            {{ $sport['label'] }}
+                        </span>
+                    </a>
+                @endforeach
+            </div>
+
+            {{-- Mobile Left Scroll Cue --}}
+            <button
+                type="button"
+                id="sport-scroll-left"
+                aria-label="Geser kategori ke kiri"
+                class="md:hidden hidden absolute left-[6px] top-1/2 -translate-y-1/2 z-10 w-[28px] h-[28px] rounded-full bg-white/95 border border-[#dce4db] shadow-md flex items-center justify-center text-[#073f36] cursor-pointer"
+            >
+                <svg class="w-[14px] h-[14px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+            </button>
+
+            {{-- Mobile Right Fade + Scroll Cue --}}
+            <div id="sport-fade-right" class="md:hidden pointer-events-none absolute right-0 top-0 bottom-0 w-[44px] bg-gradient-to-l from-[#f7f6f0] via-[#f7f6f0]/75 to-transparent"></div>
+            <button
+                type="button"
+                id="sport-scroll-right"
+                aria-label="Geser kategori ke kanan"
+                class="md:hidden absolute right-[8px] top-1/2 -translate-y-1/2 z-10 w-[28px] h-[28px] rounded-full bg-white/95 border border-[#dce4db] shadow-md flex items-center justify-center text-[#073f36] cursor-pointer"
+            >
+                <svg class="w-[14px] h-[14px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+            </button>
+        </div>
+
+        {{-- Mobile Scroll Indicator Hint --}}
+        <div class="md:hidden mt-[6px] px-[20px] flex items-center justify-between text-[11px] text-[#586a60]">
+            <span>Geser ke kanan untuk lihat semua olahraga</span>
+            <div class="w-[48px] h-[4px] rounded-full bg-[#dce4db] overflow-hidden">
+                <div id="sport-scroll-bar" class="h-full w-1/2 rounded-full bg-[#073f36] transition-all duration-150"></div>
+            </div>
         </div>
     </section>
 
     {{-- 4. REKOMENDASI VENUE --}}
-    <section class="max-w-[1200px] mx-auto w-full px-[20px] md:px-[32px] xl:px-0 pt-[14px] md:pt-[44px] pb-[20px] md:pb-[56px]">
-        <div class="flex items-center justify-between mb-[12px] md:mb-[32px]">
-            <h2 class="font-['Inter',sans-serif] font-bold text-[12px] md:text-[28px] leading-[22px] md:leading-[30px] text-[#073c38]">
+    <section class="max-w-[1200px] mx-auto w-full px-[20px] md:px-[32px] xl:px-0 pt-[20px] md:pt-[44px] pb-[24px] md:pb-[56px]">
+        <div class="flex items-center justify-between gap-3 mb-[16px] md:mb-[32px]">
+            <h2 class="font-['Inter',sans-serif] font-bold text-[18px] sm:text-[22px] md:text-[28px] leading-[24px] md:leading-[30px] text-[#073c38]">
                 Rekomendasi Venue
             </h2>
-            <a href="{{ route('venues.explore') }}" class="inline-flex items-center gap-[4px] md:gap-[8px] font-['Poppins',sans-serif] font-bold text-[8px] md:text-[14px] text-[#073f36] hover:opacity-80">
+            <a href="{{ route('venues.explore') }}" class="inline-flex items-center gap-[6px] md:gap-[8px] font-['Poppins',sans-serif] font-bold text-[12px] sm:text-[13px] md:text-[14px] text-[#073f36] hover:opacity-80 shrink-0">
                 <span>Lihat Semua</span>
-                <img src="{{ asset('assets/figma/home/0d4fb.svg') }}" alt="" class="w-[10px] h-[10px] md:w-[19px] md:h-[21px]">
+                <img src="{{ asset('assets/figma/home/0d4fb.svg') }}" alt="" class="w-[14px] h-[14px] md:w-[19px] md:h-[21px]">
             </a>
         </div>
 
@@ -179,7 +214,7 @@
         </div>
 
         {{-- Laptop Showcase Image --}}
-        <img src="{{ asset('assets/figma/home/ef7c1.png') }}" alt="Jebreet Open Play - Cari Teman Main Bersama" class="w-full h-[244px] md:w-[780px] md:h-[487.5px] object-cover">
+        <img src="{{ asset('assets/figma/home/ef7c1.webp') }}" alt="Jebreet Open Play - Cari Teman Main Bersama" class="w-full h-[244px] md:w-[780px] md:h-[487.5px] object-cover">
 
         {{-- Tombol Cari Sekarang --}}
         <a
@@ -194,19 +229,19 @@
     <section class="max-w-[1200px] mx-auto w-full px-[20px] md:px-[32px] xl:px-0 pt-[20px] md:pt-[48px] pb-[32px] md:pb-[64px] space-y-[20px] md:space-y-[28px]">
         {{-- Section Header --}}
         <div class="flex flex-col items-center text-center">
-            <div class="inline-flex items-center px-[10px] md:px-[16px] py-[2px] md:py-[4px] rounded-[10px] md:rounded-[15px] bg-[#e8ede2]">
-                <span class="font-['Poppins',sans-serif] font-bold text-[7px] md:text-[10.5px] leading-[14px] md:leading-[20px] text-[#0a5145]">
+            <div class="inline-flex items-center px-[12px] md:px-[16px] py-[4px] rounded-[12px] md:rounded-[15px] bg-[#e8ede2]">
+                <span class="font-['Poppins',sans-serif] font-bold text-[11px] md:text-[11.5px] leading-[16px] md:leading-[20px] text-[#0a5145]">
                     Our Testimonials
                 </span>
             </div>
 
-            <div class="mt-[4px] md:mt-[10px] flex items-center justify-center gap-[5px] md:gap-[8px]">
-                <span class="font-['Poppins',sans-serif] font-bold text-[16px] md:text-[27px] leading-[24px] md:leading-[42px] text-[#0a5145]">
+            <div class="mt-[8px] md:mt-[10px] flex flex-wrap items-center justify-center gap-[6px] md:gap-[8px]">
+                <span class="font-['Poppins',sans-serif] font-bold text-[20px] sm:text-[24px] md:text-[27px] leading-[28px] md:leading-[42px] text-[#0a5145]">
                     Apa kata mereka tentang
                 </span>
                 {{-- Inline Jebreet Dark Green Wordmark --}}
-                <span class="relative inline-block w-[56px] h-[14px] md:w-[95px] md:h-[24px]" aria-label="jebreet">
-                    <span class="origin-top-left md:scale-[1.7] w-[56px] h-[14px] relative block">
+                <span class="relative inline-block w-[70px] h-[18px] md:w-[95px] md:h-[24px]" aria-label="jebreet">
+                    <span class="origin-top-left scale-[1.25] md:scale-[1.7] w-[56px] h-[14px] relative block">
                         <img src="{{ asset('assets/figma/home/f4673.svg') }}" alt="" class="absolute left-[3.7px] top-0 w-[3.7px] h-[3.7px]">
                         <img src="{{ asset('assets/figma/home/fdc61.svg') }}" alt="" class="absolute left-[51px] top-[1.6px] w-[2.5px] h-[4.4px] -skew-x-[11.44deg]">
                         <img src="{{ asset('assets/figma/home/2ea4e.svg') }}" alt="j" class="absolute left-0 top-[4.5px] w-[5.2px] h-[9.5px] -skew-x-[11.44deg]">
@@ -297,7 +332,7 @@
                         {{-- Address --}}
                         <div class="mt-[16px] md:mt-[20px] flex items-start gap-[6px]">
                             <img src="{{ asset('assets/figma/home/2ed3d.svg') }}" alt="" class="w-[12px] h-[12px] md:w-[15px] md:h-[15px] mt-[1px] shrink-0">
-                            <p class="font-['Poppins',sans-serif] text-[8px] md:text-[10.5px] leading-[11px] md:leading-[16px] text-[#d8e7df] max-w-[235px] md:max-w-[300px]">
+                            <p class="font-['Poppins',sans-serif] text-[11px] md:text-[12px] leading-[16px] md:leading-[18px] text-[#d8e7df] max-w-[280px] md:max-w-[320px]">
                                 Grand ITC Permata Hijau, Kantor Diamond No. 11 &amp; 12, Jl. Arteri Permata Hijau, Kota Administrasi Jakarta Selatan, DKI Jakarta, 12210, Indonesia
                             </p>
                         </div>
@@ -519,6 +554,43 @@
         const data = await res.json();
         appendChatMessage('Jebreet AI', data.reply ?? 'Maaf, terjadi gangguan.', true);
     });
+
+    (function () {
+        const carousel = document.getElementById('sport-carousel');
+        const btnLeft = document.getElementById('sport-scroll-left');
+        const btnRight = document.getElementById('sport-scroll-right');
+        const fadeRight = document.getElementById('sport-fade-right');
+        const bar = document.getElementById('sport-scroll-bar');
+        if (!carousel || !btnLeft || !btnRight || !fadeRight || !bar) return;
+
+        function updateScrollCue() {
+            const maxScroll = carousel.scrollWidth - carousel.clientWidth;
+            if (maxScroll <= 4) {
+                btnLeft.classList.add('hidden');
+                btnRight.classList.add('hidden');
+                fadeRight.classList.add('hidden');
+                return;
+            }
+            const atStart = carousel.scrollLeft <= 8;
+            const atEnd = carousel.scrollLeft >= maxScroll - 8;
+            btnLeft.classList.toggle('hidden', atStart);
+            btnRight.classList.toggle('hidden', atEnd);
+            fadeRight.classList.toggle('hidden', atEnd);
+
+            const ratio = Math.min(1, Math.max(0, carousel.scrollLeft / maxScroll));
+            bar.style.transform = 'translateX(' + (ratio * 100) + '%)';
+        }
+
+        btnLeft.addEventListener('click', function () {
+            carousel.scrollBy({ left: -160, behavior: 'smooth' });
+        });
+        btnRight.addEventListener('click', function () {
+            carousel.scrollBy({ left: 160, behavior: 'smooth' });
+        });
+        carousel.addEventListener('scroll', updateScrollCue, { passive: true });
+        window.addEventListener('resize', updateScrollCue);
+        updateScrollCue();
+    })();
     </script>
 </body>
 </html>
