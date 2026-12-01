@@ -19,6 +19,7 @@ use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\MatchController;
 use App\Http\Controllers\MidtransCallbackController;
 use App\Http\Controllers\OtpController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\VenueController;
 use Illuminate\Support\Facades\Route;
@@ -71,6 +72,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/venues/{venue:slug}/book', [BookingController::class, 'store'])->name('bookings.store');
 
     Route::get('/my-bookings', [BookingController::class, 'myBookings'])->name('bookings.index');
+    Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
+    Route::match(['put', 'patch'], '/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::get('/bookings/{booking:booking_code}', [BookingController::class, 'show'])->name('bookings.show');
     Route::post('/bookings/{booking:booking_code}/pay', [BookingController::class, 'confirmPayment'])->name('bookings.pay');
     Route::post('/bookings/{booking:booking_code}/pay-remaining', [BookingController::class, 'payRemaining'])->name('bookings.pay-remaining');

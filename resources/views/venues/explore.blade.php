@@ -13,53 +13,7 @@
 <body class="bg-[#f7f6f0] min-h-screen antialiased font-['Inter',sans-serif] overflow-x-hidden flex flex-col">
 
     {{-- 1. NAVBAR (#003f36) --}}
-    <header class="sticky top-0 z-40 bg-[#003f36] drop-shadow-[0px_2px_3px_rgba(0,0,0,0.25)]">
-        <div class="max-w-[1200px] mx-auto h-[44px] md:h-[64px] px-[12px] md:px-[32px] xl:px-0 flex items-center justify-between">
-            {{-- Jebreet White Logo --}}
-            <a href="{{ route('home') }}" class="shrink-0 flex items-center" aria-label="JEBREET">
-                <img src="{{ asset('assets/figma/jebreet-logo-white.svg') }}" alt="JEBREET" class="h-[28px] md:h-[44px] w-auto object-contain mt-[3px] md:mt-[6px]">
-            </a>
-
-            {{-- Center Nav Links --}}
-            <nav class="flex items-center gap-[10px] md:gap-[28px] font-['Poppins',sans-serif] text-[8.5px] md:text-[14.4px] leading-none text-white whitespace-nowrap">
-                <a href="{{ route('home') }}" class="hover:opacity-80 transition-opacity">Home</a>
-                <a href="{{ route('matches.index') }}" class="hover:opacity-80 transition-opacity">Open Play</a>
-                <a href="{{ route('venues.explore') }}" class="hover:opacity-80 transition-opacity font-medium">Venue Booking</a>
-            </nav>
-
-            {{-- Right Actions --}}
-            <div class="flex items-center gap-[5px] md:gap-[13px] shrink-0 font-['Poppins',sans-serif]">
-                <a href="{{ auth()->check() ? route('bookings.index') : route('login') }}" aria-label="Notifikasi" class="w-[11px] h-[11px] md:w-[21px] md:h-[21px] flex items-center justify-center hover:opacity-80">
-                    <img src="{{ asset('assets/figma/home/d984e.svg') }}" alt="Notifikasi" class="w-full h-full">
-                </a>
-
-                @auth
-                    @if(auth()->user()->role === 'admin')
-                        <a href="{{ route('admin.dashboard') }}" class="border-[0.5px] md:border-[1.3px] border-white rounded-[15px] md:rounded-[39px] px-[6px] py-[2px] md:px-[16px] md:py-[4px] text-[6px] md:text-[13px] text-white hover:bg-white/10 transition-colors">
-                            Admin
-                        </a>
-                    @else
-                        <a href="{{ route('bookings.index') }}" class="border-[0.5px] md:border-[1.3px] border-white rounded-[15px] md:rounded-[39px] px-[6px] py-[2px] md:px-[16px] md:py-[4px] text-[6px] md:text-[13px] text-white hover:bg-white/10 transition-colors">
-                            My Booking
-                        </a>
-                    @endif
-                    <form method="POST" action="{{ route('logout') }}" class="inline">
-                        @csrf
-                        <button type="submit" class="border-[0.5px] md:border-[1.3px] border-white rounded-[15px] md:rounded-[39px] px-[6px] py-[2px] md:px-[16px] md:py-[4px] text-[6px] md:text-[13px] text-white hover:bg-white/10 transition-colors cursor-pointer">
-                            Keluar
-                        </button>
-                    </form>
-                @else
-                    <a href="{{ route('login') }}" class="border-[0.5px] md:border-[1.3px] border-white rounded-[15px] md:rounded-[39px] px-[7px] py-[2.5px] md:px-[20px] md:py-[4px] text-[6px] md:text-[13px] leading-none text-white hover:bg-white/10 transition-colors">
-                        Masuk
-                    </a>
-                    <a href="{{ route('register') }}" class="border-[0.5px] md:border-[1.3px] border-white rounded-[15px] md:rounded-[39px] px-[7px] py-[2.5px] md:px-[20px] md:py-[4px] text-[6px] md:text-[13px] leading-none text-white hover:bg-white/10 transition-colors">
-                        Daftar
-                    </a>
-                @endauth
-            </div>
-        </div>
-    </header>
+    @include('partials.public-navbar', ['active' => 'explore'])
 
     {{-- MAIN CONTENT --}}
     <main class="flex-1 max-w-[1200px] mx-auto w-full px-[16px] sm:px-[24px] md:px-[32px] xl:px-0 pt-[20px] md:pt-[30px] pb-[48px] md:pb-[64px]">
@@ -82,9 +36,12 @@
         {{-- 3. FILTER BOX --}}
         <section class="mt-[22px] md:mt-[28px]">
             <form method="GET" action="{{ route('venues.explore') }}" class="bg-white border border-[#dce4db] rounded-[20px] p-[18px] md:px-[23px] md:pt-[19px] md:pb-[16px]">
+                @if(request()->filled('sport_type'))
+                    <input type="hidden" name="sport_type" value="{{ request('sport_type') }}">
+                @endif
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-[14px] md:gap-[16px] items-end">
                     {{-- Nama venue / kota --}}
-                    <div class="lg:col-span-3">
+                    <div class="sm:col-span-2 lg:col-span-4">
                         <label for="filter-q" class="block font-semibold text-[13px] leading-[1.5] text-[#073f36] mb-[8px]">
                             Nama venue / kota
                         </label>
@@ -101,30 +58,8 @@
                         </div>
                     </div>
 
-                    {{-- Kategori olahraga --}}
-                    <div class="lg:col-span-3">
-                        <label for="filter-sport" class="block font-semibold text-[13px] leading-[1.5] text-[#073f36] mb-[8px]">
-                            Kategori olahraga
-                        </label>
-                        <div class="relative">
-                            <select
-                                id="filter-sport"
-                                name="sport_type"
-                                class="w-full appearance-none bg-white border border-[#dce4db] focus:border-[#073f36] rounded-[12px] h-[54px] pl-[15px] pr-[40px] text-[14px] text-[#586a60] focus:outline-none transition-colors cursor-pointer"
-                            >
-                                <option value="">Semua Kategori</option>
-                                @foreach($categories as $cat)
-                                    <option value="{{ $cat }}" @selected(request('sport_type') === $cat)>
-                                        {{ ucfirst(str_replace('_', ' ', $cat)) }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            <img src="{{ asset('assets/figma/explore/94bcb.svg') }}" alt="" class="pointer-events-none absolute right-[12px] top-1/2 -translate-y-1/2 w-[24px] h-[24px]">
-                        </div>
-                    </div>
-
                     {{-- Harga maksimum / jam --}}
-                    <div class="lg:col-span-2">
+                    <div class="lg:col-span-3">
                         <label for="filter-price" class="block font-semibold text-[13px] leading-[1.5] text-[#073f36] mb-[8px]">
                             Harga maksimum / jam
                         </label>
@@ -143,7 +78,7 @@
                     </div>
 
                     {{-- Rating minimum (1–5) --}}
-                    <div class="lg:col-span-2">
+                    <div class="lg:col-span-3">
                         <label for="filter-rating" class="block font-semibold text-[13px] leading-[1.5] text-[#073f36] mb-[8px]">
                             Rating minimum (1–5)
                         </label>
@@ -177,7 +112,7 @@
                 </div>
 
                 <p class="mt-[12px] text-[11px] leading-[1.5] text-[#586a60]">
-                    Cari venue berdasarkan nama, kota, kategori olahraga, harga, atau rating.
+                    Cari venue berdasarkan nama, kota, harga, atau rating.
                 </p>
             </form>
 

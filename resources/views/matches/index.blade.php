@@ -13,53 +13,7 @@
 <body class="bg-[#f7f6f0] min-h-screen antialiased font-['Inter',sans-serif] overflow-x-hidden flex flex-col">
 
     {{-- 1. NAVBAR (#003f36) --}}
-    <header class="sticky top-0 z-40 bg-[#003f36] drop-shadow-[0px_2px_3px_rgba(0,0,0,0.25)]">
-        <div class="max-w-[1200px] mx-auto h-[44px] md:h-[64px] px-[12px] md:px-[32px] xl:px-0 flex items-center justify-between">
-            {{-- Jebreet White Logo --}}
-            <a href="{{ route('home') }}" class="shrink-0 flex items-center" aria-label="JEBREET">
-                <img src="{{ asset('assets/figma/jebreet-logo-white.svg') }}" alt="JEBREET" class="h-[28px] md:h-[44px] w-auto object-contain mt-[3px] md:mt-[6px]">
-            </a>
-
-            {{-- Center Nav Links --}}
-            <nav class="flex items-center gap-[10px] md:gap-[28px] font-['Poppins',sans-serif] text-[8.5px] md:text-[14.4px] leading-none text-white whitespace-nowrap">
-                <a href="{{ route('home') }}" class="hover:opacity-80 transition-opacity">Home</a>
-                <a href="{{ route('matches.index') }}" class="hover:opacity-80 transition-opacity font-medium">Open Play</a>
-                <a href="{{ route('venues.explore') }}" class="hover:opacity-80 transition-opacity">Venue Booking</a>
-            </nav>
-
-            {{-- Right Actions --}}
-            <div class="flex items-center gap-[5px] md:gap-[13px] shrink-0 font-['Poppins',sans-serif]">
-                <a href="{{ auth()->check() ? route('bookings.index') : route('login') }}" aria-label="Notifikasi" class="w-[11px] h-[11px] md:w-[21px] md:h-[21px] flex items-center justify-center hover:opacity-80">
-                    <img src="{{ asset('assets/figma/home/d984e.svg') }}" alt="Notifikasi" class="w-full h-full">
-                </a>
-
-                @auth
-                    @if(auth()->user()->role === 'admin')
-                        <a href="{{ route('admin.dashboard') }}" class="border-[0.5px] md:border-[1.3px] border-white rounded-[15px] md:rounded-[39px] px-[6px] py-[2px] md:px-[16px] md:py-[4px] text-[6px] md:text-[13px] text-white hover:bg-white/10 transition-colors">
-                            Admin
-                        </a>
-                    @else
-                        <a href="{{ route('bookings.index') }}" class="border-[0.5px] md:border-[1.3px] border-white rounded-[15px] md:rounded-[39px] px-[6px] py-[2px] md:px-[16px] md:py-[4px] text-[6px] md:text-[13px] text-white hover:bg-white/10 transition-colors">
-                            My Booking
-                        </a>
-                    @endif
-                    <form method="POST" action="{{ route('logout') }}" class="inline">
-                        @csrf
-                        <button type="submit" class="border-[0.5px] md:border-[1.3px] border-white rounded-[15px] md:rounded-[39px] px-[6px] py-[2px] md:px-[16px] md:py-[4px] text-[6px] md:text-[13px] text-white hover:bg-white/10 transition-colors cursor-pointer">
-                            Keluar
-                        </button>
-                    </form>
-                @else
-                    <a href="{{ route('login') }}" class="border-[0.5px] md:border-[1.3px] border-white rounded-[15px] md:rounded-[39px] px-[7px] py-[2.5px] md:px-[20px] md:py-[4px] text-[6px] md:text-[13px] leading-none text-white hover:bg-white/10 transition-colors">
-                        Masuk
-                    </a>
-                    <a href="{{ route('register') }}" class="border-[0.5px] md:border-[1.3px] border-white rounded-[15px] md:rounded-[39px] px-[7px] py-[2.5px] md:px-[20px] md:py-[4px] text-[6px] md:text-[13px] leading-none text-white hover:bg-white/10 transition-colors">
-                        Daftar
-                    </a>
-                @endauth
-            </div>
-        </div>
-    </header>
+    @include('partials.public-navbar', ['active' => 'matches'])
 
     {{-- MAIN CONTENT --}}
     <main class="flex-1 max-w-[1200px] mx-auto w-full px-[16px] sm:px-[24px] md:px-[32px] xl:px-0 pt-[20px] md:pt-[30px] pb-[48px] md:pb-[64px]">
@@ -185,9 +139,158 @@
             </div>
         </section>
 
-        {{-- 4. BUAT ROOM MAIN BERSAMA (@auth) --}}
+        {{-- 4. DAFTAR ROOM TERBUKA --}}
+        <section class="mt-[32px] md:mt-[40px]">
+            <div class="flex items-center justify-between gap-4 mb-[20px] md:mb-[26px]">
+                <h2 class="font-['Poppins',sans-serif] font-bold text-[20px] md:text-[26px] leading-[1.4] text-[#073f36]">
+                    Daftar Room Terbuka
+                </h2>
+                <span class="text-[13px] md:text-[14px] text-[#586a60] whitespace-nowrap">
+                    {{ $matches->count() }} room tersedia
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[20px] md:gap-[24px]">
+                @forelse($matches as $m)
+                    @php
+                        $approvedCount = $m->participants->where('status', 'approved')->count();
+                        $fillPercent = $m->max_players > 0 ? min(100, (int) round(($approvedCount / $m->max_players) * 100)) : 0;
+                        $venueName = $m->venue->name ?? $m->booking?->court?->venue?->name ?? '-';
+                        $isParticipant = auth()->check() && $m->participants->contains('user_id', auth()->id());
+                        $isCreator = auth()->check() && $m->creator_id === auth()->id();
+                    @endphp
+
+                    <article class="bg-[#faf9f4] border border-[#dce4db] rounded-[20px] p-[20px] flex flex-col justify-between">
+                        <div>
+                            {{-- Top Badges --}}
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex flex-wrap items-center gap-[6px]">
+                                    <span class="bg-[#e6ede3] text-[#073f36] font-semibold text-[11px] px-[12px] py-[4px] rounded-[14px]">
+                                        {{ $m->match_type === 'sparring' ? 'Sparring' : 'Open Play' }}
+                                    </span>
+                                    <span class="bg-[#e6ede3] text-[#073f36] font-semibold text-[11px] px-[12px] py-[4px] rounded-[14px]">
+                                        {{ ucfirst(str_replace('_', ' ', $m->sport_type)) }}
+                                    </span>
+                                </div>
+
+                                <span class="text-[11px] font-semibold px-[10px] py-[3px] rounded-[12px] uppercase {{ $m->status === 'open' ? 'bg-[#073f36] text-white' : 'bg-[#e8ede2] text-[#8b6500]' }}">
+                                    {{ $m->status }}
+                                </span>
+                            </div>
+
+                            {{-- Title --}}
+                            <h3 class="mt-[14px] font-['Poppins',sans-serif] font-bold text-[18px] md:text-[20px] leading-[1.35] text-[#073f36]">
+                                {{ $m->title }}
+                            </h3>
+
+                            {{-- Venue & Schedule Meta --}}
+                            <div class="mt-[12px] space-y-[8px] text-[13px] text-[#586a60]">
+                                <div class="flex items-center gap-[8px]">
+                                    <img src="{{ asset('assets/figma/explore/45e10.svg') }}" alt="" class="w-[16px] h-[16px] shrink-0">
+                                    <span class="truncate">{{ $venueName }}</span>
+                                </div>
+
+                                <div class="flex items-center gap-[8px]">
+                                    <svg class="w-[16px] h-[16px] shrink-0 text-[#073f36]" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z"/>
+                                    </svg>
+                                    <span>{{ $m->match_date->format('d M Y') }} &bull; {{ substr($m->start_time, 0, 5) }} - {{ substr($m->end_time, 0, 5) }}</span>
+                                </div>
+
+                                <div class="flex items-center justify-between text-[12px] pt-1">
+                                    <span>Host: <strong class="text-[#073f36] font-semibold">{{ $m->creator->name }}</strong></span>
+                                    <span>Level: <strong class="text-[#073f36] font-semibold">{{ ucfirst($m->skill_level) }}</strong></span>
+                                </div>
+                            </div>
+
+                            {{-- Quota Progress --}}
+                            <div class="mt-[14px] bg-white border border-[#dce4db] rounded-[12px] p-[12px]">
+                                <div class="flex items-center justify-between text-[12px] mb-[6px]">
+                                    <span class="text-[#586a60]">Kuota Pemain</span>
+                                    <strong class="text-[#073f36]">{{ $approvedCount }}/{{ $m->max_players }}</strong>
+                                </div>
+                                <div class="w-full h-[6px] bg-[#e6ede3] rounded-full overflow-hidden">
+                                    <div class="h-full bg-[#073f36] rounded-full" style="width: {{ $fillPercent }}%"></div>
+                                </div>
+                                @if($m->participants->isNotEmpty())
+                                    <p class="mt-[8px] text-[11px] text-[#586a60] line-clamp-2">
+                                        Peserta: {{ $m->participants->pluck('user.name')->implode(', ') }}
+                                    </p>
+                                @endif
+                            </div>
+
+                            @if($m->description)
+                                <p class="mt-[10px] text-[12px] text-[#586a60] italic line-clamp-2">
+                                    “{{ $m->description }}”
+                                </p>
+                            @endif
+                        </div>
+
+                        {{-- Price & Action --}}
+                        <div class="pt-[16px]">
+                            <div class="h-px bg-[#dce4db] mb-[14px]"></div>
+                            <div class="flex items-end justify-between mb-[14px]">
+                                <div>
+                                    <p class="text-[12px] text-[#586a60]">Patungan / orang</p>
+                                    <p class="font-semibold text-[20px] leading-[1.3] text-[#073f36]">
+                                        Rp {{ number_format($m->cost_per_person, 0, ',', '.') }}
+                                    </p>
+                                </div>
+                            </div>
+
+                            @auth
+                                @if($isParticipant)
+                                    @if(!$isCreator)
+                                        <form method="POST" action="{{ route('matches.leave', $m) }}">
+                                            @csrf
+                                            <button type="submit" class="w-full h-[42px] bg-white border border-[#073f36] text-[#073f36] hover:bg-[#e6ede3] transition-colors rounded-[11px] font-semibold text-[14px] cursor-pointer">
+                                                Keluar Room
+                                            </button>
+                                        </form>
+                                    @else
+                                        <div class="w-full h-[42px] bg-[#e6ede3] text-[#073f36] rounded-[11px] flex items-center justify-center font-semibold text-[13px]">
+                                            Kamu Host Room Ini
+                                        </div>
+                                    @endif
+                                @elseif($m->status === 'open')
+                                    <form method="POST" action="{{ route('matches.join', $m) }}">
+                                        @csrf
+                                        <button type="submit" class="w-full h-[42px] bg-[#073f36] hover:bg-[#052e27] transition-colors text-white rounded-[11px] font-semibold text-[14px] cursor-pointer">
+                                            Gabung Main
+                                        </button>
+                                    </form>
+                                @else
+                                    <div class="w-full h-[42px] bg-[#e8ede2] text-[#586a60] rounded-[11px] flex items-center justify-center font-semibold text-[13px]">
+                                        Room Sudah Penuh
+                                    </div>
+                                @endif
+                            @else
+                                <a href="{{ route('login') }}" class="w-full h-[42px] bg-[#073f36] hover:bg-[#052e27] transition-colors text-white rounded-[11px] flex items-center justify-center font-semibold text-[14px]">
+                                    Login untuk bergabung
+                                </a>
+                            @endauth
+                        </div>
+                    </article>
+                @empty
+                    <div class="md:col-span-2 lg:col-span-3 bg-white border border-[#dce4db] rounded-[20px] p-10 text-center">
+                        <p class="font-['Poppins',sans-serif] font-bold text-[18px] text-[#073f36]">
+                            Belum ada room main bersama yang tersedia.
+                        </p>
+                        <p class="mt-1 text-[14px] text-[#586a60]">
+                            @auth
+                                Gunakan form di bawah untuk membuat room open play atau sparring pertamamu!
+                            @else
+                                Masuk ke akunmu untuk membuat room main bersama baru.
+                            @endauth
+                        </p>
+                    </div>
+                @endforelse
+            </div>
+        </section>
+
+        {{-- 5. BUAT ROOM MAIN BERSAMA (@auth) --}}
         @auth
-            <section class="mt-[28px] md:mt-[34px]">
+            <section class="mt-[32px] md:mt-[40px]">
                 <div class="bg-white border border-[#dce4db] rounded-[20px] p-[18px] md:p-[24px]">
                     <div class="flex items-center justify-between gap-4 pb-[16px] border-b border-[#dce4db]">
                         <div>
@@ -384,155 +487,6 @@
                 </div>
             </section>
         @endauth
-
-        {{-- 5. DAFTAR ROOM TERBUKA --}}
-        <section class="mt-[32px] md:mt-[40px]">
-            <div class="flex items-center justify-between gap-4 mb-[20px] md:mb-[26px]">
-                <h2 class="font-['Poppins',sans-serif] font-bold text-[20px] md:text-[26px] leading-[1.4] text-[#073f36]">
-                    Daftar Room Terbuka
-                </h2>
-                <span class="text-[13px] md:text-[14px] text-[#586a60] whitespace-nowrap">
-                    {{ $matches->count() }} room tersedia
-                </span>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[20px] md:gap-[24px]">
-                @forelse($matches as $m)
-                    @php
-                        $approvedCount = $m->participants->where('status', 'approved')->count();
-                        $fillPercent = $m->max_players > 0 ? min(100, (int) round(($approvedCount / $m->max_players) * 100)) : 0;
-                        $venueName = $m->venue->name ?? $m->booking?->court?->venue?->name ?? '-';
-                        $isParticipant = auth()->check() && $m->participants->contains('user_id', auth()->id());
-                        $isCreator = auth()->check() && $m->creator_id === auth()->id();
-                    @endphp
-
-                    <article class="bg-[#faf9f4] border border-[#dce4db] rounded-[20px] p-[20px] flex flex-col justify-between">
-                        <div>
-                            {{-- Top Badges --}}
-                            <div class="flex items-center justify-between gap-2">
-                                <div class="flex flex-wrap items-center gap-[6px]">
-                                    <span class="bg-[#e6ede3] text-[#073f36] font-semibold text-[11px] px-[12px] py-[4px] rounded-[14px]">
-                                        {{ $m->match_type === 'sparring' ? 'Sparring' : 'Open Play' }}
-                                    </span>
-                                    <span class="bg-[#e6ede3] text-[#073f36] font-semibold text-[11px] px-[12px] py-[4px] rounded-[14px]">
-                                        {{ ucfirst(str_replace('_', ' ', $m->sport_type)) }}
-                                    </span>
-                                </div>
-
-                                <span class="text-[11px] font-semibold px-[10px] py-[3px] rounded-[12px] uppercase {{ $m->status === 'open' ? 'bg-[#073f36] text-white' : 'bg-[#e8ede2] text-[#8b6500]' }}">
-                                    {{ $m->status }}
-                                </span>
-                            </div>
-
-                            {{-- Title --}}
-                            <h3 class="mt-[14px] font-['Poppins',sans-serif] font-bold text-[18px] md:text-[20px] leading-[1.35] text-[#073f36]">
-                                {{ $m->title }}
-                            </h3>
-
-                            {{-- Venue & Schedule Meta --}}
-                            <div class="mt-[12px] space-y-[8px] text-[13px] text-[#586a60]">
-                                <div class="flex items-center gap-[8px]">
-                                    <img src="{{ asset('assets/figma/explore/45e10.svg') }}" alt="" class="w-[16px] h-[16px] shrink-0">
-                                    <span class="truncate">{{ $venueName }}</span>
-                                </div>
-
-                                <div class="flex items-center gap-[8px]">
-                                    <svg class="w-[16px] h-[16px] shrink-0 text-[#073f36]" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z"/>
-                                    </svg>
-                                    <span>{{ $m->match_date->format('d M Y') }} &bull; {{ substr($m->start_time, 0, 5) }} - {{ substr($m->end_time, 0, 5) }}</span>
-                                </div>
-
-                                <div class="flex items-center justify-between text-[12px] pt-1">
-                                    <span>Host: <strong class="text-[#073f36] font-semibold">{{ $m->creator->name }}</strong></span>
-                                    <span>Level: <strong class="text-[#073f36] font-semibold">{{ ucfirst($m->skill_level) }}</strong></span>
-                                </div>
-                            </div>
-
-                            {{-- Quota Progress --}}
-                            <div class="mt-[14px] bg-white border border-[#dce4db] rounded-[12px] p-[12px]">
-                                <div class="flex items-center justify-between text-[12px] mb-[6px]">
-                                    <span class="text-[#586a60]">Kuota Pemain</span>
-                                    <strong class="text-[#073f36]">{{ $approvedCount }}/{{ $m->max_players }}</strong>
-                                </div>
-                                <div class="w-full h-[6px] bg-[#e6ede3] rounded-full overflow-hidden">
-                                    <div class="h-full bg-[#073f36] rounded-full" style="width: {{ $fillPercent }}%"></div>
-                                </div>
-                                @if($m->participants->isNotEmpty())
-                                    <p class="mt-[8px] text-[11px] text-[#586a60] line-clamp-2">
-                                        Peserta: {{ $m->participants->pluck('user.name')->implode(', ') }}
-                                    </p>
-                                @endif
-                            </div>
-
-                            @if($m->description)
-                                <p class="mt-[10px] text-[12px] text-[#586a60] italic line-clamp-2">
-                                    “{{ $m->description }}”
-                                </p>
-                            @endif
-                        </div>
-
-                        {{-- Price & Action --}}
-                        <div class="pt-[16px]">
-                            <div class="h-px bg-[#dce4db] mb-[14px]"></div>
-                            <div class="flex items-end justify-between mb-[14px]">
-                                <div>
-                                    <p class="text-[12px] text-[#586a60]">Patungan / orang</p>
-                                    <p class="font-semibold text-[20px] leading-[1.3] text-[#073f36]">
-                                        Rp {{ number_format($m->cost_per_person, 0, ',', '.') }}
-                                    </p>
-                                </div>
-                            </div>
-
-                            @auth
-                                @if($isParticipant)
-                                    @if(!$isCreator)
-                                        <form method="POST" action="{{ route('matches.leave', $m) }}">
-                                            @csrf
-                                            <button type="submit" class="w-full h-[42px] bg-white border border-[#073f36] text-[#073f36] hover:bg-[#e6ede3] transition-colors rounded-[11px] font-semibold text-[14px] cursor-pointer">
-                                                Keluar Room
-                                            </button>
-                                        </form>
-                                    @else
-                                        <div class="w-full h-[42px] bg-[#e6ede3] text-[#073f36] rounded-[11px] flex items-center justify-center font-semibold text-[13px]">
-                                            Kamu Host Room Ini
-                                        </div>
-                                    @endif
-                                @elseif($m->status === 'open')
-                                    <form method="POST" action="{{ route('matches.join', $m) }}">
-                                        @csrf
-                                        <button type="submit" class="w-full h-[42px] bg-[#073f36] hover:bg-[#052e27] transition-colors text-white rounded-[11px] font-semibold text-[14px] cursor-pointer">
-                                            Gabung Main
-                                        </button>
-                                    </form>
-                                @else
-                                    <div class="w-full h-[42px] bg-[#e8ede2] text-[#586a60] rounded-[11px] flex items-center justify-center font-semibold text-[13px]">
-                                        Room Sudah Penuh
-                                    </div>
-                                @endif
-                            @else
-                                <a href="{{ route('login') }}" class="w-full h-[42px] bg-[#073f36] hover:bg-[#052e27] transition-colors text-white rounded-[11px] flex items-center justify-center font-semibold text-[14px]">
-                                    Login untuk bergabung
-                                </a>
-                            @endauth
-                        </div>
-                    </article>
-                @empty
-                    <div class="md:col-span-2 lg:col-span-3 bg-white border border-[#dce4db] rounded-[20px] p-10 text-center">
-                        <p class="font-['Poppins',sans-serif] font-bold text-[18px] text-[#073f36]">
-                            Belum ada room main bersama yang tersedia.
-                        </p>
-                        <p class="mt-1 text-[14px] text-[#586a60]">
-                            @auth
-                                Gunakan form di atas untuk membuat room open play atau sparring pertamamu!
-                            @else
-                                Masuk ke akunmu untuk membuat room main bersama baru.
-                            @endauth
-                        </p>
-                    </div>
-                @endforelse
-            </div>
-        </section>
     </main>
 
     {{-- 6. FOOTER (#104f43) --}}

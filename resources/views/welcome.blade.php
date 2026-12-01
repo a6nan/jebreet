@@ -13,53 +13,7 @@
 <body class="bg-[#f7f6f0] min-h-screen antialiased font-['Inter',sans-serif] overflow-x-hidden flex flex-col">
 
     {{-- 1. NAVBAR (transparent at top, gradual #003f36 on scroll) --}}
-    <header id="main-navbar" class="fixed top-0 left-0 right-0 z-40 transition-colors duration-75" style="background-color: rgba(0, 63, 54, 0);">
-        <div class="max-w-[1200px] mx-auto h-[44px] md:h-[64px] px-[12px] md:px-[32px] xl:px-0 flex items-center justify-between">
-            {{-- Jebreet White Logo --}}
-            <a href="{{ route('home') }}" class="shrink-0 flex items-center" aria-label="JEBREET">
-                <img src="{{ asset('assets/figma/jebreet-logo-white.svg') }}" alt="JEBREET" class="h-[28px] md:h-[44px] w-auto object-contain mt-[3px] md:mt-[6px]">
-            </a>
-
-            {{-- Center Nav Links --}}
-            <nav class="flex items-center gap-[10px] md:gap-[28px] font-['Poppins',sans-serif] text-[8.5px] md:text-[14.4px] leading-none text-white whitespace-nowrap">
-                <a href="{{ route('home') }}" class="hover:opacity-80 transition-opacity font-medium">Home</a>
-                <a href="{{ route('matches.index') }}" class="hover:opacity-80 transition-opacity">Open Play</a>
-                <a href="{{ route('venues.explore') }}" class="hover:opacity-80 transition-opacity">Venue Booking</a>
-            </nav>
-
-            {{-- Right Actions --}}
-            <div class="flex items-center gap-[5px] md:gap-[13px] shrink-0 font-['Poppins',sans-serif]">
-                <a href="{{ auth()->check() ? route('bookings.index') : route('login') }}" aria-label="Notifikasi" class="w-[11px] h-[11px] md:w-[21px] md:h-[21px] flex items-center justify-center hover:opacity-80">
-                    <img src="{{ asset('assets/figma/home/d984e.svg') }}" alt="Notifikasi" class="w-full h-full">
-                </a>
-
-                @auth
-                    @if(auth()->user()->role === 'admin')
-                        <a href="{{ route('admin.dashboard') }}" class="border-[0.5px] md:border-[1.3px] border-white rounded-[15px] md:rounded-[39px] px-[6px] py-[2px] md:px-[16px] md:py-[4px] text-[6px] md:text-[13px] text-white hover:bg-white/10 transition-colors">
-                            Admin
-                        </a>
-                    @else
-                        <a href="{{ route('bookings.index') }}" class="border-[0.5px] md:border-[1.3px] border-white rounded-[15px] md:rounded-[39px] px-[6px] py-[2px] md:px-[16px] md:py-[4px] text-[6px] md:text-[13px] text-white hover:bg-white/10 transition-colors">
-                            My Booking
-                        </a>
-                    @endif
-                    <form method="POST" action="{{ route('logout') }}" class="inline">
-                        @csrf
-                        <button type="submit" class="border-[0.5px] md:border-[1.3px] border-white rounded-[15px] md:rounded-[39px] px-[6px] py-[2px] md:px-[16px] md:py-[4px] text-[6px] md:text-[13px] text-white hover:bg-white/10 transition-colors cursor-pointer">
-                            Keluar
-                        </button>
-                    </form>
-                @else
-                    <a href="{{ route('login') }}" class="border-[0.5px] md:border-[1.3px] border-white rounded-[15px] md:rounded-[39px] px-[7px] py-[2.5px] md:px-[20px] md:py-[4px] text-[6px] md:text-[13px] leading-none text-white hover:bg-white/10 transition-colors">
-                        Masuk
-                    </a>
-                    <a href="{{ route('register') }}" class="border-[0.5px] md:border-[1.3px] border-white rounded-[15px] md:rounded-[39px] px-[7px] py-[2.5px] md:px-[20px] md:py-[4px] text-[6px] md:text-[13px] leading-none text-white hover:bg-white/10 transition-colors">
-                        Daftar
-                    </a>
-                @endauth
-            </div>
-        </div>
-    </header>
+    @include('partials.public-navbar', ['active' => 'home', 'transparentOnTop' => true])
 
     {{-- 2. HERO BANNER --}}
     <section class="relative w-full h-[185px] md:h-[580px] overflow-hidden">
@@ -75,16 +29,16 @@
             </h1>
 
             {{-- Search Bar --}}
-            <form action="{{ route('venues.explore') }}" method="GET" class="mt-[14px] md:mt-[36px] w-[198px] md:w-[579px] h-[22px] md:h-[54px] bg-white/85 border-[0.5px] md:border-[0.6px] border-[#536b61] rounded-[5px] md:rounded-[15px] shadow-[0px_4px_12px_0px_rgba(0,63,54,0.06)] md:shadow-[0px_12px_36px_0px_rgba(0,63,54,0.06)] pl-[8px] md:pl-[27px] pr-[3px] md:pr-[6px] flex items-center gap-[6px] md:gap-[16px]">
-                <img src="{{ asset('assets/figma/home/badab.svg') }}" alt="" class="w-[9px] h-[9px] md:w-[24px] md:h-[24px] shrink-0">
+            <form action="{{ route('venues.explore') }}" method="GET" class="mt-[14px] md:mt-[36px] w-[240px] max-w-full md:w-[579px] h-[34px] md:h-[54px] bg-white/85 border-[0.5px] md:border-[0.6px] border-[#536b61] rounded-[8px] md:rounded-[15px] shadow-[0px_4px_12px_0px_rgba(0,63,54,0.06)] md:shadow-[0px_12px_36px_0px_rgba(0,63,54,0.06)] pl-[12px] md:pl-[27px] pr-[5px] md:pr-[6px] flex items-center gap-[9px] md:gap-[16px]">
+                <img src="{{ asset('assets/figma/home/badab.svg') }}" alt="" class="w-[14px] h-[14px] md:w-[24px] md:h-[24px] shrink-0">
                 <input
                     type="text"
                     name="q"
                     placeholder="Cari venue atau olahraga . . . ."
-                    class="w-full bg-transparent font-['Poppins',sans-serif] text-[6.5px] md:text-[15px] text-[#073f36] placeholder:text-[#4b7062] focus:outline-none"
+                    class="w-full bg-transparent font-['Poppins',sans-serif] text-[10px] md:text-[15px] text-[#073f36] placeholder:text-[#4b7062] focus:outline-none"
                 >
-                <button type="submit" aria-label="Cari" class="w-[16px] h-[16px] md:w-[42px] md:h-[42px] rounded-[3px] md:rounded-[9px] bg-[#177b6d] flex items-center justify-center shrink-0 cursor-pointer hover:bg-[#0f5e53] transition-colors">
-                    <img src="{{ asset('assets/figma/home/9a3a2.svg') }}" alt="Cari" class="w-[8px] h-[8px] md:w-[22px] md:h-[22px]">
+                <button type="submit" aria-label="Cari" class="w-[24px] h-[24px] md:w-[42px] md:h-[42px] rounded-[5px] md:rounded-[9px] bg-[#177b6d] flex items-center justify-center shrink-0 cursor-pointer hover:bg-[#0f5e53] transition-colors">
+                    <img src="{{ asset('assets/figma/home/9a3a2.svg') }}" alt="Cari" class="w-[12px] h-[12px] md:w-[22px] md:h-[22px]">
                 </button>
             </form>
         </div>
@@ -210,9 +164,30 @@
         </div>
     </section>
 
-    {{-- 5. PLATFORM SHOWCASE BANNER --}}
-    <section class="w-full flex justify-center md:py-[20px]">
-        <img src="{{ asset('assets/figma/home/ef7c1.png') }}" alt="Jebreet Platform Booking Olahraga Modern" class="w-full h-[244px] md:w-[780px] md:h-[487.5px] object-cover">
+    {{-- 5. CTA OPEN PLAY --}}
+    <section class="max-w-[1200px] mx-auto w-full px-[20px] md:px-[32px] xl:px-0 py-[24px] md:py-[40px] flex flex-col items-center gap-[16px] md:gap-[24px]">
+        {{-- Teks Open Play --}}
+        <div class="flex flex-col gap-[4px] md:gap-[6px] items-center justify-center px-[20px] py-[4px]">
+            <p class="font-['Poppins',sans-serif] font-medium leading-[18px] md:leading-[22px] text-[#4b7062] text-[12px] md:text-[15px] text-center">
+                Cari teman online dan bermain bersama
+            </p>
+            <div class="bg-[rgba(232,237,226,0.85)] flex items-center justify-center overflow-hidden px-[14px] md:px-[20px] py-[2px] md:py-[4px] rounded-[999px]">
+                <h2 class="font-['Poppins',sans-serif] font-extrabold leading-[28px] md:leading-[38px] text-[#073f36] text-[22px] md:text-[32px] text-center tracking-[-0.4px] whitespace-nowrap">
+                    Open Play
+                </h2>
+            </div>
+        </div>
+
+        {{-- Laptop Showcase Image --}}
+        <img src="{{ asset('assets/figma/home/ef7c1.png') }}" alt="Jebreet Open Play - Cari Teman Main Bersama" class="w-full h-[244px] md:w-[780px] md:h-[487.5px] object-cover">
+
+        {{-- Tombol Cari Sekarang --}}
+        <a
+            href="{{ route('matches.index') }}"
+            class="bg-[#073f36] hover:bg-[#052e27] transition-colors flex items-center justify-center overflow-hidden px-[28px] md:px-[34px] py-[12px] md:py-[14px] rounded-[999px] shadow-[0px_6px_14px_0px_rgba(7,63,54,0.22)] font-['Poppins',sans-serif] font-semibold leading-[18px] text-[#f7f6f0] text-[13px] md:text-[14px] whitespace-nowrap"
+        >
+            Cari Sekarang
+        </a>
     </section>
 
     {{-- 6. TESTIMONI PEMAIN --}}
