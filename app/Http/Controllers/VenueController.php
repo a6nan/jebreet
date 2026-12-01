@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Court;
+use App\Models\Review;
 use App\Models\Venue;
 use Illuminate\Http\Request;
 
@@ -17,7 +18,15 @@ class VenueController extends Controller
 
         $categories = Court::select('sport_type')->distinct()->pluck('sport_type');
 
-        return view('welcome', compact('popularVenues', 'categories'));
+        $testimonials = Review::with(['user', 'venue', 'booking.court'])
+            ->where('is_visible', true)
+            ->whereNotNull('comment')
+            ->where('comment', '!=', '')
+            ->latest('id')
+            ->take(3)
+            ->get();
+
+        return view('welcome', compact('popularVenues', 'categories', 'testimonials'));
     }
 
     public function explore(Request $request)
