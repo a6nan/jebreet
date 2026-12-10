@@ -333,8 +333,7 @@
                         <div class="mt-[16px] md:mt-[20px] flex items-start gap-[6px]">
                             <img src="{{ asset('assets/figma/home/2ed3d.svg') }}" alt="" class="w-[12px] h-[12px] md:w-[15px] md:h-[15px] mt-[1px] shrink-0">
                             <p class="font-['Poppins',sans-serif] text-[11px] md:text-[12px] leading-[16px] md:leading-[18px] text-[#d8e7df] max-w-[280px] md:max-w-[320px]">
-                                Grand ITC Permata Hijau, Kantor Diamond No. 11 &amp; 12, Jl. Arteri Permata Hijau, Kota Administrasi Jakarta Selatan, DKI Jakarta, 12210, Indonesia
-                            </p>
+                                Kampus UNESA 1, Gedung A10,<br> Jl. Ketintang Wiyata,<br>Ketintang, Gayungan, Surabaya, East Java 60231
                         </div>
                     </div>
 
@@ -374,13 +373,13 @@
                 <div class="md:col-span-3">
                     <h4 class="font-['Inter',sans-serif] font-semibold text-[14px] md:text-[18px] leading-[22px] text-[#f5f7f2]">Hubungi Kami</h4>
                     <div class="mt-[10px] md:mt-[16px] space-y-[10px] md:space-y-[14px] font-['Inter',sans-serif] text-[13px] md:text-[15px] leading-[20px] text-[#f5f7f2]">
-                        <a href="mailto:halo@jebreet.id" class="flex items-center gap-[8px] hover:underline">
+                        <a href="mailto:jebreetcourt@gmail.com" class="flex items-center gap-[8px] hover:underline">
                             <img src="{{ asset('assets/figma/home/4751f.svg') }}" alt="" class="w-[18px] h-[18px] shrink-0">
-                            <span>halo@jebreet.id</span>
+                            <span>jebreetcourt@gmail.com</span>
                         </a>
-                        <a href="tel:+6281234567890" class="flex items-center gap-[8px] hover:underline">
+                        <a href="https://wa.me/6281357035751" class="flex items-center gap-[8px] hover:underline">
                             <img src="{{ asset('assets/figma/home/e7f96.svg') }}" alt="" class="w-[18px] h-[18px] shrink-0">
-                            <span>+62 812-3456-7890</span>
+                            <span>+62 813-5703-5751</span>
                         </a>
                         <button type="button" onclick="toggleChatDrawer()" class="flex items-center gap-[8px] hover:underline cursor-pointer">
                             <img src="{{ asset('assets/figma/home/5f686.svg') }}" alt="" class="w-[18px] h-[18px] shrink-0">
@@ -406,11 +405,11 @@
     <div class="fixed bottom-4 right-4 z-50 flex flex-col items-end">
         <div id="gemini-chatbox" class="hidden mb-2 w-[320px] sm:w-[360px] bg-white border border-[#d8e0d2] rounded-[16px] shadow-xl overflow-hidden">
             <div class="bg-[#003f36] text-white px-4 py-2.5 flex items-center justify-between">
-                <span class="font-['Poppins',sans-serif] font-semibold text-[12px]">Asisten AI JEBREET!</span>
+                <span class="font-['Poppins',sans-serif] font-semibold text-[12px]">Admin JEBREET!</span>
                 <button type="button" onclick="toggleChatDrawer()" class="text-white/80 hover:text-white text-sm cursor-pointer">&times;</button>
             </div>
             <div id="chat-messages" class="h-[200px] overflow-y-auto p-3 space-y-2 text-[12px] bg-[#faf9f4] text-[#073c38]">
-                <div><em>Halo! Tanya rekomendasi lapangan, harga weekday/weekend, atau promo JEBREET! di sini.</em></div>
+                <div><em>Halo! Yuk ngobrol dengan Admin Jebreet.</em></div>
             </div>
             <form id="chat-form" class="p-2 bg-white border-t border-[#d8e0d2] flex gap-1.5">
                 <input type="text" id="chat-input" placeholder="Tulis pertanyaan..." class="flex-1 text-[12px] px-2.5 py-1.5 rounded-[8px] border border-[#d9dcd9] focus:outline-none focus:border-[#073f36]" required>
