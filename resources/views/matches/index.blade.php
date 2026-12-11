@@ -100,7 +100,7 @@
                     <div class="sm:col-span-2 lg:col-span-2">
                         <button
                             type="submit"
-                            class="w-full h-[54px] bg-[#073f36] hover:bg-[#052e27] transition-colors rounded-[12px] flex items-center justify-center gap-[10px] text-white font-semibold text-[15px] cursor-pointer"
+                            class="jb-press w-full h-[54px] bg-[#073f36] hover:bg-[#052e27] transition-colors rounded-[12px] flex items-center justify-center gap-[10px] text-white font-semibold text-[15px] cursor-pointer"
                         >
                             <img src="{{ asset('assets/figma/explore/00d83.svg') }}" alt="" class="w-[22px] h-[22px]">
                             <span>Filter Room</span>
@@ -153,7 +153,7 @@
                 </span>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[20px] md:gap-[24px]">
+            <div data-reveal-stagger class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[20px] md:gap-[24px]">
                 @forelse($matches as $m)
                     @php
                         $approvedCount = $m->participants->where('status', 'approved')->count();
@@ -171,7 +171,7 @@
                         };
                     @endphp
 
-                    <article class="bg-[#faf9f4] border border-[#dce4db] rounded-[20px] p-[20px] flex flex-col justify-between">
+                    <article data-reveal class="jb-card bg-[#faf9f4] border border-[#dce4db] rounded-[20px] p-[20px] flex flex-col justify-between">
                         <div>
                             {{-- Top Badges --}}
                             <div class="flex items-center justify-between gap-2">
