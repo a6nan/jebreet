@@ -542,16 +542,27 @@
         appendChatMessage('Kamu', msg, false);
         input.value = '';
 
-        const res = await fetch("{{ route('chat.gemini') }}", {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': '{{ csrf_token() }}'
-            },
-            body: JSON.stringify({ message: msg })
-        });
-        const data = await res.json();
-        appendChatMessage('Jebreet AI', data.reply ?? 'Maaf, terjadi gangguan.', true);
+        try {
+            const res = await fetch("{{ route('chat.gemini', [], false) }}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({ message: msg })
+            });
+
+            if (res.status === 429) {
+                appendChatMessage('Jebreet AI', 'Terlalu banyak permintaan. Tunggu sebentar sebelum mengirim pesan lagi.', false);
+                return;
+            }
+
+            const data = await res.json();
+            appendChatMessage('Jebreet AI', data.reply ?? 'Maaf, terjadi gangguan.', true);
+        } catch (err) {
+            appendChatMessage('Jebreet AI', 'Maaf, koneksi ke asisten sedang bermasalah. Silakan coba lagi.', false);
+        }
     });
 
     (function () {

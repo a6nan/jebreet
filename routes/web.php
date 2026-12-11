@@ -28,7 +28,9 @@ use Illuminate\Support\Facades\Route;
 Route::post('/midtrans/callback', [MidtransCallbackController::class, 'handle'])->name('midtrans.callback');
 
 // Chatbot Gemini AI
-Route::post('/chat/gemini', [ChatController::class, 'ask'])->name('chat.gemini');
+Route::post('/chat/gemini', [ChatController::class, 'ask'])
+    ->middleware('throttle:10,1,chat')
+    ->name('chat.gemini');
 
 // Publik (Tanpa Login)
 Route::get('/', [VenueController::class, 'home'])->name('home');
@@ -46,19 +48,19 @@ Route::middleware('auth')->group(function () {
 // Autentikasi (Guest)
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1,login');
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register']);
 
     Route::get('/verify-otp', [OtpController::class, 'show'])->name('otp.verify.form');
-    Route::post('/verify-otp', [OtpController::class, 'verify'])->name('otp.verify');
-    Route::post('/resend-otp', [OtpController::class, 'resend'])->name('otp.resend');
+    Route::post('/verify-otp', [OtpController::class, 'verify'])->middleware('throttle:5,1,otp_verify')->name('otp.verify');
+    Route::post('/resend-otp', [OtpController::class, 'resend'])->middleware('throttle:3,1,otp_resend')->name('otp.resend');
 
     Route::get('/forgot-password', [ForgotPasswordController::class, 'showForgotForm'])->name('password.request');
-    Route::post('/forgot-password', [ForgotPasswordController::class, 'sendOtp'])->name('password.email');
+    Route::post('/forgot-password', [ForgotPasswordController::class, 'sendOtp'])->middleware('throttle:3,1,pw_forgot')->name('password.email');
     Route::get('/reset-password', [ForgotPasswordController::class, 'showResetForm'])->name('password.reset.form');
-    Route::post('/reset-password', [ForgotPasswordController::class, 'resetPassword'])->name('password.update');
-    Route::post('/reset-password/resend', [ForgotPasswordController::class, 'resendOtp'])->name('password.resend');
+    Route::post('/reset-password', [ForgotPasswordController::class, 'resetPassword'])->middleware('throttle:5,1,pw_reset')->name('password.update');
+    Route::post('/reset-password/resend', [ForgotPasswordController::class, 'resendOtp'])->middleware('throttle:3,1,pw_resend')->name('password.resend');
 
     Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->name('auth.google');
     Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');

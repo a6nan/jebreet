@@ -7,6 +7,8 @@ use App\Models\CourtBlock;
 use App\Models\Venue;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class ChatController extends Controller
 {
@@ -116,10 +118,8 @@ class ChatController extends Controller
             ."3. Sertakan tautan booking langsung ke halaman booking venue/lapangan terkait dalam format HTML <a href=\"URL_BOOKING\">Booking Sekarang</a>.\n"
             ."4. Promo aktif: kode JEBREET10 (diskon 10%, min transaksi Rp50.000) dan MABAR20K (potongan Rp20.000, min transaksi Rp100.000). Pembayaran mendukung Lunas 100% atau DP 50% via Midtrans (QRIS & Virtual Account), serta penukaran Jebreet Points.";
 
-        $model = config('services.gemini.model', 'gemini-3.5-flash');
-        $endpoint = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}";
-
-        $response = Http::timeout(20)->post($endpoint, [
+        $model = config('services.gemini.model', 'gemini-2.5-flash');
+        $payload = [
             'system_instruction' => [
                 'parts' => [['text' => $systemPrompt]],
             ],
@@ -129,13 +129,47 @@ class ChatController extends Controller
                     'parts' => [['text' => $request->message]],
                 ],
             ],
-        ]);
+        ];
 
-        if ($response->successful()) {
-            $reply = $response->json('candidates.0.content.parts.0.text')
-                ?? 'Maaf, saya belum bisa memproses pertanyaan tersebut.';
+        $endpoints = str_starts_with($apiKey, 'AQ.')
+            ? [
+                "https://aiplatform.googleapis.com/v1/publishers/google/models/{$model}:generateContent",
+                "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent",
+            ]
+            : [
+                "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent",
+            ];
 
-            return response()->json(['reply' => $reply]);
+        try {
+            $response = null;
+            foreach ($endpoints as $index => $endpoint) {
+                $response = Http::withHeaders([
+                    'x-goog-api-key' => $apiKey,
+                ])->timeout(20)->post($endpoint, $payload);
+
+                if ($response->successful()) {
+                    $reply = $response->json('candidates.0.content.parts.0.text')
+                        ?? 'Maaf, saya belum bisa memproses pertanyaan tersebut.';
+
+                    return response()->json(['reply' => $reply]);
+                }
+
+                $hasFallback = isset($endpoints[$index + 1]);
+                if (! $hasFallback || ! in_array($response->status(), [401, 403, 404], true)) {
+                    break;
+                }
+            }
+
+            Log::error('Gemini API request failed', [
+                'status' => $response?->status(),
+                'model' => $model,
+                'error' => $response?->json('error.message') ?? $response?->body(),
+            ]);
+        } catch (Throwable $e) {
+            Log::error('Gemini API request exception', [
+                'model' => $model,
+                'exception' => $e->getMessage(),
+            ]);
         }
 
         return response()->json([

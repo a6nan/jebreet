@@ -50,7 +50,7 @@
                         <p class="mt-[8px] text-[13px] md:text-[14px] text-[#586a60] flex flex-wrap items-center gap-[6px]">
                             <span>{{ $venue->address }}, {{ $venue->city }}</span>
                             @if($venue->maps_url)
-                                <a href="{{ $venue->maps_url }}" target="_blank" class="font-semibold text-[#177b6d] hover:underline whitespace-nowrap">
+                                <a href="{{ $venue->maps_url }}" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#177b6d] hover:underline whitespace-nowrap">
                                     (Buka Peta &rarr;)
                                 </a>
                             @endif

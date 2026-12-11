@@ -103,7 +103,7 @@
             <div class="mt-[14px] pt-[12px] border-t border-white/15 flex flex-wrap items-center justify-between gap-[8px] text-[12px] md:text-[13px] text-[#cbdbcb]">
                 <span>{{ $booking->court->venue->address }}, {{ $booking->court->venue->city }}</span>
                 @if($booking->court->venue->maps_url)
-                    <a href="{{ $booking->court->venue->maps_url }}" target="_blank" class="font-semibold text-[#dbe6b7] hover:underline whitespace-nowrap">
+                    <a href="{{ $booking->court->venue->maps_url }}" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#dbe6b7] hover:underline whitespace-nowrap">
                         Buka Peta &rarr;
                     </a>
                 @endif
@@ -199,7 +199,7 @@
                                         Bayar Pelunasan Sekarang (Midtrans Snap)
                                     </button>
                                     @if($booking->payment_url)
-                                        <a href="{{ $booking->payment_url }}" target="_blank" class="h-[44px] px-[16px] rounded-[12px] border border-[#dce4db] hover:border-[#073f36] text-[#073f36] font-semibold text-[13px] inline-flex items-center">
+                                        <a href="{{ $booking->payment_url }}" target="_blank" rel="noopener noreferrer" class="h-[44px] px-[16px] rounded-[12px] border border-[#dce4db] hover:border-[#073f36] text-[#073f36] font-semibold text-[13px] inline-flex items-center">
                                             Buka Halaman Pembayaran
                                         </a>
                                     @endif
@@ -228,7 +228,7 @@
                                         Bayar Sekarang (Midtrans Snap)
                                     </button>
                                     @if($booking->payment_url)
-                                        <a href="{{ $booking->payment_url }}" target="_blank" class="h-[44px] px-[16px] rounded-[12px] border border-[#dce4db] hover:border-[#073f36] text-[#073f36] font-semibold text-[13px] inline-flex items-center">
+                                        <a href="{{ $booking->payment_url }}" target="_blank" rel="noopener noreferrer" class="h-[44px] px-[16px] rounded-[12px] border border-[#dce4db] hover:border-[#073f36] text-[#073f36] font-semibold text-[13px] inline-flex items-center">
                                             Buka Halaman Pembayaran
                                         </a>
                                     @endif

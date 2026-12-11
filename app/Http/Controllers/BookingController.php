@@ -96,6 +96,8 @@ class BookingController extends Controller
 
     public function store(Request $request, Venue $venue, MidtransService $midtrans)
     {
+        abort_unless($venue->is_active, 404);
+
         $data = $request->validate([
             'court_id' => ['required', 'exists:courts,id'],
             'booking_date' => ['required', 'date', 'after_or_equal:today'],
@@ -121,44 +123,28 @@ class BookingController extends Controller
             'confirm_switch_venue' => ['nullable', 'boolean'],
         ]);
 
-        $court = Court::where('venue_id', $venue->id)->findOrFail($data['court_id']);
+        $court = Court::where('venue_id', $venue->id)->where('is_active', true)->findOrFail($data['court_id']);
         $hours = collect($data['hours'])->map(fn ($h) => (int) $h)->sort()->values();
 
-        // Validasi slot berurutan & cek ulang bentrok jadwal
+        // Validasi slot berurutan, jam operasional, dan jam lewat
         for ($i = 1; $i < $hours->count(); $i++) {
             if ($hours[$i] !== $hours[$i - 1] + 1) {
                 return back()->withErrors(['hours' => 'Pilih jam main yang berurutan.'])->withInput();
             }
         }
 
+        $openHour = (int) substr($venue->open_time, 0, 2);
+        $closeHour = (int) substr($venue->close_time, 0, 2);
+        if ($hours->first() < $openHour || ($hours->last() + 1) > $closeHour) {
+            return back()->withErrors(['hours' => 'Jam main berada di luar jam operasional venue.'])->withInput();
+        }
+
+        if ($data['booking_date'] === now()->toDateString() && $hours->first() <= (int) now()->format('H')) {
+            return back()->withErrors(['hours' => 'Tidak dapat memesan jam yang sudah lewat untuk hari ini.'])->withInput();
+        }
+
         $startTime = sprintf('%02d:00:00', $hours->first());
         $endTime = sprintf('%02d:00:00', $hours->last() + 1);
-
-        $conflict = Booking::where('court_id', $court->id)
-            ->whereDate('booking_date', $data['booking_date'])
-            ->whereIn('booking_status', ['pending', 'confirmed'])
-            ->where(function ($q) use ($startTime, $endTime) {
-                $q->where('start_time', '<', $endTime)
-                    ->where('end_time', '>', $startTime);
-            })
-            ->exists();
-
-        $blockedHours = CourtBlock::where('court_id', $court->id)
-            ->whereDate('block_date', $data['booking_date'])
-            ->get()
-            ->flatMap(function ($block) {
-                $start = (int) substr($block->start_time, 0, 2);
-                $end = (int) substr($block->end_time, 0, 2);
-
-                return range($start, max($start, $end - 1));
-            })
-            ->toArray();
-
-        $unavailableHours = $hours->intersect($blockedHours);
-
-        if ($conflict || $unavailableHours->isNotEmpty()) {
-            return back()->withErrors(['hours' => 'Slot tidak tersedia (sudah dipesan atau diblokir). Silakan pilih slot lain.'])->withInput();
-        }
 
         // Jika ganti venue, batalkan order unpaid di venue lain
         if ($request->boolean('confirm_switch_venue')) {
@@ -208,10 +194,39 @@ class BookingController extends Controller
         $maxUsablePoints = (int) floor($maxPointsDiscount / 100);
 
         $booking = DB::transaction(function () use (
-            $court, $data, $startTime, $endTime, $duration,
+            $venue, $court, $data, $hours, $startTime, $endTime, $duration,
             $subtotal, $selectedAddons, $addonsTotal, $appliedVoucher, $discount,
             $rawUsePoints, $maxUsablePoints
         ) {
+            $lockedCourt = Court::lockForUpdate()
+                ->where('venue_id', $venue->id)
+                ->where('is_active', true)
+                ->findOrFail($court->id);
+
+            $conflict = Booking::where('court_id', $lockedCourt->id)
+                ->whereDate('booking_date', $data['booking_date'])
+                ->whereIn('booking_status', ['pending', 'confirmed'])
+                ->where(function ($q) use ($startTime, $endTime) {
+                    $q->where('start_time', '<', $endTime)
+                        ->where('end_time', '>', $startTime);
+                })
+                ->exists();
+
+            $blockedHours = CourtBlock::where('court_id', $lockedCourt->id)
+                ->whereDate('block_date', $data['booking_date'])
+                ->get()
+                ->flatMap(function ($block) {
+                    $start = (int) substr($block->start_time, 0, 2);
+                    $end = (int) substr($block->end_time, 0, 2);
+
+                    return range($start, max($start, $end - 1));
+                })
+                ->toArray();
+
+            if ($conflict || $hours->intersect($blockedHours)->isNotEmpty()) {
+                return null;
+            }
+
             $lockedUser = User::lockForUpdate()->findOrFail(Auth::id());
             $availablePoints = (int) ($lockedUser->points ?? 0);
 
@@ -236,7 +251,7 @@ class BookingController extends Controller
             return Booking::create([
                 'booking_code' => 'JBR-'.now()->format('Ymd').'-'.strtoupper(Str::random(5)),
                 'user_id' => $lockedUser->id,
-                'court_id' => $court->id,
+                'court_id' => $lockedCourt->id,
                 'customer_name' => $data['customer_mode'] === 'custom' ? $data['customer_name'] : $lockedUser->name,
                 'customer_phone' => $data['customer_mode'] === 'custom' ? $data['customer_phone'] : ($lockedUser->phone ?? '-'),
                 'customer_email' => $data['customer_mode'] === 'custom' ? $data['customer_email'] : $lockedUser->email,
@@ -262,6 +277,10 @@ class BookingController extends Controller
                 'notes' => $data['notes'] ?? null,
             ]);
         });
+
+        if (! $booking) {
+            return back()->withErrors(['hours' => 'Slot tidak tersedia (sudah dipesan atau diblokir). Silakan pilih slot lain.'])->withInput();
+        }
 
         AdminNotification::create([
             'title' => 'Pesanan Baru: '.$booking->booking_code,
@@ -394,6 +413,10 @@ class BookingController extends Controller
     {
         abort_if($booking->user_id !== Auth::id(), 403);
 
+        if (! in_array($booking->booking_status, ['pending', 'confirmed'], true)) {
+            return back()->withErrors(['reschedule' => 'Booking yang sudah selesai atau dibatalkan tidak dapat di-reschedule.']);
+        }
+
         $venue = $booking->court->venue;
         $scheduleStart = Carbon::parse($booking->booking_date->toDateString().' '.$booking->start_time);
 
@@ -423,35 +446,58 @@ class BookingController extends Controller
             return back()->withErrors(['reschedule' => 'Tidak dapat memilih jam yang sudah lewat untuk hari ini.']);
         }
 
+        $newSubtotal = 0;
+        for ($h = $newStartHour; $h < $newEndHour; $h++) {
+            $newSubtotal += $booking->court->priceForDateAndHour($data['new_date'], $h);
+        }
+        if ($newSubtotal > (float) $booking->subtotal_price) {
+            return back()->withErrors(['reschedule' => 'Tidak dapat reschedule ke slot dengan tarif lebih tinggi dari pesanan awal.']);
+        }
+
         $newStart = sprintf('%02d:00:00', $newStartHour);
         $newEnd = sprintf('%02d:00:00', $newEndHour);
 
-        $conflict = Booking::where('court_id', $booking->court_id)
-            ->where('id', '!=', $booking->id)
-            ->whereDate('booking_date', $data['new_date'])
-            ->whereIn('booking_status', ['pending', 'confirmed'])
-            ->where(function ($q) use ($newStart, $newEnd) {
-                $q->where('start_time', '<', $newEnd)->where('end_time', '>', $newStart);
-            })
-            ->exists();
+        $updated = DB::transaction(function () use ($booking, $data, $newStart, $newEnd) {
+            Court::lockForUpdate()->findOrFail($booking->court_id);
+            $locked = Booking::lockForUpdate()->findOrFail($booking->id);
 
-        $blockedConflict = CourtBlock::where('court_id', $booking->court_id)
-            ->whereDate('block_date', $data['new_date'])
-            ->where(function ($q) use ($newStart, $newEnd) {
-                $q->where('start_time', '<', $newEnd)->where('end_time', '>', $newStart);
-            })
-            ->exists();
+            if (! in_array($locked->booking_status, ['pending', 'confirmed'], true) || $locked->reschedule_count >= 1) {
+                return false;
+            }
 
-        if ($conflict || $blockedConflict) {
+            $conflict = Booking::where('court_id', $locked->court_id)
+                ->where('id', '!=', $locked->id)
+                ->whereDate('booking_date', $data['new_date'])
+                ->whereIn('booking_status', ['pending', 'confirmed'])
+                ->where(function ($q) use ($newStart, $newEnd) {
+                    $q->where('start_time', '<', $newEnd)->where('end_time', '>', $newStart);
+                })
+                ->exists();
+
+            $blockedConflict = CourtBlock::where('court_id', $locked->court_id)
+                ->whereDate('block_date', $data['new_date'])
+                ->where(function ($q) use ($newStart, $newEnd) {
+                    $q->where('start_time', '<', $newEnd)->where('end_time', '>', $newStart);
+                })
+                ->exists();
+
+            if ($conflict || $blockedConflict) {
+                return false;
+            }
+
+            $locked->update([
+                'booking_date' => $data['new_date'],
+                'start_time' => $newStart,
+                'end_time' => $newEnd,
+                'reschedule_count' => $locked->reschedule_count + 1,
+            ]);
+
+            return true;
+        });
+
+        if (! $updated) {
             return back()->withErrors(['reschedule' => 'Jadwal pengganti tidak tersedia.']);
         }
-
-        $booking->update([
-            'booking_date' => $data['new_date'],
-            'start_time' => $newStart,
-            'end_time' => $newEnd,
-            'reschedule_count' => $booking->reschedule_count + 1,
-        ]);
 
         return back()->with('status', 'Jadwal booking berhasil di-reschedule.');
     }
@@ -459,6 +505,10 @@ class BookingController extends Controller
     public function cancel(Booking $booking)
     {
         abort_if($booking->user_id !== Auth::id(), 403);
+
+        if (! in_array($booking->booking_status, ['pending', 'confirmed'], true)) {
+            return back()->withErrors(['cancel' => 'Booking dengan status ini tidak dapat dibatalkan.']);
+        }
 
         $venue = $booking->court->venue;
         if (! $venue->allow_cancellation && in_array($booking->payment_status, ['paid', 'dp_paid'])) {

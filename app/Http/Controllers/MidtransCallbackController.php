@@ -39,8 +39,23 @@ class MidtransCallbackController extends Controller
             return response()->json(['message' => 'Booking not found'], 404);
         }
 
+        $isPelunasan = str_ends_with($orderId, '-PELUNASAN');
         $isPaidEvent = $transactionStatus === 'settlement'
             || ($transactionStatus === 'capture' && $fraudStatus === 'accept');
+
+        if ($isPaidEvent && (
+            ($isPelunasan && $booking->payment_status === 'paid')
+            || (! $isPelunasan && in_array($booking->payment_status, ['paid', 'dp_paid'], true))
+        )) {
+            return response()->json(['message' => 'OK']);
+        }
+
+        if ($isPaidEvent) {
+            $expectedAmount = $isPelunasan ? $booking->remaining_amount : (float) $booking->paid_amount;
+            if (abs((float) $grossAmount - $expectedAmount) >= 1.0) {
+                return response()->json(['message' => 'Invalid gross amount'], 422);
+            }
+        }
 
         $midtrans->applyTransactionStatus($booking, $transactionStatus, $fraudStatus, $orderId);
 
@@ -48,7 +63,6 @@ class MidtransCallbackController extends Controller
             $booking->refresh();
             $booking->load('court.venue');
 
-            $isPelunasan = str_ends_with($orderId, '-PELUNASAN');
             AdminNotification::create([
                 'title' => ($isPelunasan ? 'Pelunasan DP Diterima: ' : 'Pembayaran Diterima: ').$booking->booking_code,
                 'message' => "Pembayaran {$booking->customer_name} sebesar Rp ".number_format($isPelunasan ? $booking->total_price : $booking->paid_amount)." berhasil ({$booking->payment_status}).",
