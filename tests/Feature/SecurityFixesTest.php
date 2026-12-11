@@ -468,4 +468,65 @@ class SecurityFixesTest extends TestCase
             ->get(route('bookings.receipt', $booking))
             ->assertStatus(403);
     }
+
+    public function test_gemini_joins_multipart_response_parses_requested_date_and_keeps_session_history(): void
+    {
+        config()->set('services.gemini.key', 'AQ.FakeKey123');
+        config()->set('services.gemini.model', 'gemini-3.5-flash-lite');
+
+        $this->seedVenueAndCourt();
+        $targetDate = now()->addDays(9);
+        $dateIso = $targetDate->toDateString();
+        $indonesianMonths = [
+            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
+        ];
+        $datePhrase = $targetDate->day.' '.$indonesianMonths[$targetDate->month];
+
+        $capturedRequests = [];
+        Http::fake(function ($request) use (&$capturedRequests) {
+            $capturedRequests[] = $request->data();
+
+            return Http::response([
+                'candidates' => [[
+                    'content' => [
+                        'parts' => [
+                            ['thought' => true, 'text' => 'internal reasoning should stay hidden'],
+                            ['text' => 'Ada slot kosong di '],
+                            ['text' => 'Jebreet Security Arena untuk tanggal tersebut.'],
+                        ],
+                    ],
+                ]],
+            ], 200);
+        });
+
+        $this->postJson(route('chat.gemini'), [
+            'message' => "Carikan lapangan untuk {$datePhrase}",
+        ])
+            ->assertStatus(200)
+            ->assertJson([
+                'reply' => 'Ada slot kosong di Jebreet Security Arena untuk tanggal tersebut.',
+            ]);
+
+        $this->assertCount(1, $capturedRequests);
+        $this->assertStringContainsString(
+            "Slot Kosong Tanggal {$dateIso}:",
+            (string) data_get($capturedRequests[0], 'system_instruction.parts.0.text')
+        );
+
+        // Second message in the same session includes prior user + model turns
+        $this->postJson(route('chat.gemini'), [
+            'message' => 'Harganya berapa?',
+        ])->assertStatus(200);
+
+        $this->assertCount(2, $capturedRequests);
+        $secondContents = data_get($capturedRequests[1], 'contents');
+        $this->assertCount(3, $secondContents);
+        $this->assertSame('user', $secondContents[0]['role']);
+        $this->assertSame('model', $secondContents[1]['role']);
+        $this->assertSame('Ada slot kosong di Jebreet Security Arena untuk tanggal tersebut.', $secondContents[1]['parts'][0]['text']);
+        $this->assertSame('user', $secondContents[2]['role']);
+        $this->assertSame('Harganya berapa?', $secondContents[2]['parts'][0]['text']);
+    }
 }
