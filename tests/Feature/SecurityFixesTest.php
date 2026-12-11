@@ -4,14 +4,17 @@ namespace Tests\Feature;
 
 use App\Mail\BookingConfirmedMail;
 use App\Mail\BookingInvoiceMail;
+use App\Mail\BookingRefundMail;
 use App\Models\AdminNotification;
 use App\Models\Booking;
 use App\Models\Court;
 use App\Models\User;
 use App\Models\Venue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class SecurityFixesTest extends TestCase
@@ -557,5 +560,208 @@ class SecurityFixesTest extends TestCase
         $this->assertSame('Ada slot kosong di Jebreet Security Arena untuk tanggal tersebut.', $secondContents[1]['parts'][0]['text']);
         $this->assertSame('user', $secondContents[2]['role']);
         $this->assertSame('Harganya berapa?', $secondContents[2]['parts'][0]['text']);
+    }
+
+    public function test_manual_refund_request_approval_proof_access_rejection_and_revenue_adjustment(): void
+    {
+        Mail::fake();
+        Storage::fake('local');
+
+        [$venue, $court] = $this->seedVenueAndCourt();
+        $user = User::factory()->create(['role' => 'user', 'points' => 15]);
+        $otherUser = User::factory()->create(['role' => 'user']);
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        // 1. Unpaid booking cannot request refund
+        $unpaidBooking = Booking::create([
+            'booking_code' => 'JBR-REF-UNPAID',
+            'user_id' => $user->id,
+            'court_id' => $court->id,
+            'customer_name' => $user->name,
+            'customer_phone' => '0812345',
+            'customer_email' => $user->email,
+            'booking_date' => now()->addDays(3)->toDateString(),
+            'start_time' => '09:00:00',
+            'end_time' => '10:00:00',
+            'duration_hours' => 1,
+            'subtotal_price' => 100000,
+            'discount_amount' => 0,
+            'total_price' => 100000,
+            'payment_type' => 'full',
+            'paid_amount' => 100000,
+            'payment_status' => 'unpaid',
+            'booking_status' => 'pending',
+            'payment_method' => 'QRIS',
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('bookings.refund.request', $unpaidBooking), [
+                'refund_bank_name' => 'BCA',
+                'refund_account_number' => '1234567890',
+                'refund_account_holder' => $user->name,
+                'refund_reason' => 'Berubah rencana',
+            ])
+            ->assertSessionHasErrors('refund');
+
+        // 2. Paid booking at non-refundable venue is rejected
+        $venue->update(['allow_cancellation' => false]);
+        $paidBooking = Booking::create([
+            'booking_code' => 'JBR-REF-PAID',
+            'user_id' => $user->id,
+            'court_id' => $court->id,
+            'customer_name' => $user->name,
+            'customer_phone' => '0812345',
+            'customer_email' => $user->email,
+            'booking_date' => now()->addDays(4)->toDateString(),
+            'start_time' => '10:00:00',
+            'end_time' => '11:00:00',
+            'duration_hours' => 1,
+            'subtotal_price' => 100000,
+            'discount_amount' => 0,
+            'points_earned' => 10,
+            'total_price' => 100000,
+            'payment_type' => 'full',
+            'paid_amount' => 100000,
+            'payment_status' => 'paid',
+            'booking_status' => 'confirmed',
+            'payment_method' => 'BCA_VA',
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('bookings.refund.request', $paidBooking), [
+                'refund_bank_name' => 'BCA',
+                'refund_account_number' => '1234567890',
+                'refund_account_holder' => $user->name,
+                'refund_reason' => 'Hujan deras',
+            ])
+            ->assertSessionHasErrors('refund');
+
+        // 3. Re-enable cancellation: customer submits refund -> booking cancelled + AdminNotification created
+        $venue->update(['allow_cancellation' => true]);
+
+        $this->actingAs($user)
+            ->post(route('bookings.refund.request', $paidBooking), [
+                'refund_bank_name' => 'BCA',
+                'refund_account_number' => '1234567890',
+                'refund_account_holder' => $user->name,
+                'refund_reason' => 'Ada agenda mendadak',
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status');
+
+        $paidBooking->refresh();
+        $this->assertSame('cancelled', $paidBooking->booking_status);
+        $this->assertSame('requested', $paidBooking->refund_status);
+        $this->assertSame('100000.00', $paidBooking->refund_amount);
+        $this->assertDatabaseHas('admin_notifications', [
+            'title' => 'Pengajuan Refund: JBR-REF-PAID',
+        ]);
+
+        // Admin queue displays the request
+        $this->actingAs($admin)
+            ->get(route('admin.bookings.index', ['filter' => 'refund']))
+            ->assertStatus(200)
+            ->assertSee('JBR-REF-PAID')
+            ->assertSee('1234567890');
+
+        // 4. Admin uploads transfer proof and approves refund -> completed, email sent, points reversed, dashboard net revenue updated
+        $proofFile = UploadedFile::fake()->image('bukti-tf.png', 200, 200);
+
+        $this->actingAs($admin)
+            ->post(route('admin.bookings.refund.approve', $paidBooking), [
+                'refund_amount' => 100000,
+                'refund_proof' => $proofFile,
+                'refund_admin_note' => 'Transfer BCA ref 998877',
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status');
+
+        $paidBooking->refresh();
+        $this->assertSame('completed', $paidBooking->refund_status);
+        $this->assertNotNull($paidBooking->refund_proof);
+        $this->assertTrue(Storage::disk('local')->exists($paidBooking->refund_proof));
+        $this->assertSame(5, $user->fresh()->points);
+
+        Mail::assertSent(BookingRefundMail::class, fn ($mail) => $mail->hasTo($user->email));
+        $refundHtml = (new BookingRefundMail($paidBooking))->render();
+        $this->assertStringContainsString('Refund Selesai', $refundHtml);
+        $this->assertStringContainsString('Transfer BCA ref 998877', $refundHtml);
+
+        // Private proof access: owner & admin 200, unrelated user 403
+        $this->actingAs($user)
+            ->get(route('bookings.refund-proof', $paidBooking))
+            ->assertStatus(200);
+        $this->actingAs($admin)
+            ->get(route('bookings.refund-proof', $paidBooking))
+            ->assertStatus(200);
+        $this->actingAs($otherUser)
+            ->get(route('bookings.refund-proof', $paidBooking))
+            ->assertStatus(403);
+
+        // Dashboard net revenue subtracts completed refund (100k paid - 100k refunded = 0)
+        $this->actingAs($admin)
+            ->get(route('admin.dashboard'))
+            ->assertStatus(200)
+            ->assertViewHas('totalRevenue', 0.0);
+
+        // 5. Rejection flow + customer re-submission
+        $dpBooking = Booking::create([
+            'booking_code' => 'JBR-REF-DP',
+            'user_id' => $user->id,
+            'court_id' => $court->id,
+            'customer_name' => $user->name,
+            'customer_phone' => '0812345',
+            'customer_email' => $user->email,
+            'booking_date' => now()->addDays(5)->toDateString(),
+            'start_time' => '11:00:00',
+            'end_time' => '12:00:00',
+            'duration_hours' => 1,
+            'subtotal_price' => 100000,
+            'discount_amount' => 0,
+            'total_price' => 100000,
+            'payment_type' => 'dp',
+            'paid_amount' => 50000,
+            'payment_status' => 'dp_paid',
+            'booking_status' => 'confirmed',
+            'payment_method' => 'QRIS',
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('bookings.refund.request', $dpBooking), [
+                'refund_bank_name' => 'GoPay',
+                'refund_account_number' => '0812000',
+                'refund_account_holder' => $user->name,
+                'refund_reason' => 'Salah pilih tanggal',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($admin)
+            ->post(route('admin.bookings.refund.reject', $dpBooking), [
+                'refund_admin_note' => 'Nomor rekening salah ketik.',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $dpBooking->refresh();
+        $this->assertSame('rejected', $dpBooking->refund_status);
+        $this->assertSame('Nomor rekening salah ketik.', $dpBooking->refund_admin_note);
+        Mail::assertSent(BookingRefundMail::class, 2);
+
+        // Customer still sees re-apply form on show page and can re-submit
+        $this->actingAs($user)
+            ->get(route('bookings.show', $dpBooking))
+            ->assertStatus(200)
+            ->assertSee('Ajukan Ulang Refund')
+            ->assertSee('Nomor rekening salah ketik.');
+
+        $this->actingAs($user)
+            ->post(route('bookings.refund.request', $dpBooking), [
+                'refund_bank_name' => 'GoPay',
+                'refund_account_number' => '0812999999',
+                'refund_account_holder' => $user->name,
+                'refund_reason' => 'Perbaikan nomor rekening',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('requested', $dpBooking->fresh()->refund_status);
     }
 }

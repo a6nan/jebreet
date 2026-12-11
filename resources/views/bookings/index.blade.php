@@ -96,6 +96,23 @@
                                 <span class="px-[10px] py-[2px] rounded-full text-[11px] font-semibold {{ $paymentBadge }}">
                                     {{ $paymentLabel }}
                                 </span>
+                                @if($b->refund_status)
+                                    @php
+                                        $refundBadge = match($b->refund_status) {
+                                            'completed' => 'bg-[#e8ede2] text-[#073f36]',
+                                            'rejected' => 'bg-[#fdf2f2] text-[#9b2c2c]',
+                                            default => 'bg-[#fef6e6] text-[#9b6500]',
+                                        };
+                                        $refundLabel = match($b->refund_status) {
+                                            'completed' => 'Refund Selesai',
+                                            'rejected' => 'Refund Ditolak',
+                                            default => 'Refund Diproses',
+                                        };
+                                    @endphp
+                                    <span class="px-[10px] py-[2px] rounded-full text-[11px] font-semibold {{ $refundBadge }}">
+                                        {{ $refundLabel }}
+                                    </span>
+                                @endif
                             </div>
 
                             <div>
