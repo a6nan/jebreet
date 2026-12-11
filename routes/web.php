@@ -85,6 +85,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/bookings/{booking:booking_code}/pay-remaining', [BookingController::class, 'payRemaining'])->name('bookings.pay-remaining');
     Route::post('/bookings/{booking:booking_code}/reschedule', [BookingController::class, 'reschedule'])->name('bookings.reschedule');
     Route::post('/bookings/{booking:booking_code}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel');
+    Route::post('/bookings/{booking:booking_code}/refund', [BookingController::class, 'requestRefund'])
+        ->middleware('throttle:5,1,booking_refund')
+        ->name('bookings.refund.request');
+    Route::get('/bookings/{booking:booking_code}/refund-proof', [BookingController::class, 'refundProof'])
+        ->name('bookings.refund-proof');
     Route::post('/bookings/{booking:booking_code}/review', [ReviewController::class, 'store'])->name('reviews.store');
 });
 
@@ -112,6 +117,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     Route::get('/bookings', [AdminBookingController::class, 'index'])->name('bookings.index');
     Route::patch('/bookings/{booking}/status', [AdminBookingController::class, 'updateStatus'])->name('bookings.status');
+    Route::post('/bookings/{booking}/refund/approve', [AdminBookingController::class, 'approveRefund'])->name('bookings.refund.approve');
+    Route::post('/bookings/{booking}/refund/reject', [AdminBookingController::class, 'rejectRefund'])->name('bookings.refund.reject');
 
     Route::get('/reviews', [AdminReviewController::class, 'index'])->name('reviews.index');
     Route::patch('/reviews/{review}/toggle', [AdminReviewController::class, 'toggleVisibility'])->name('reviews.toggle');

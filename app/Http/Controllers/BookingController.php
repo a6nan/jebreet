@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Throwable;
 
@@ -608,5 +609,81 @@ class BookingController extends Controller
         ]);
 
         return back()->with('status', 'Booking berhasil dibatalkan.');
+    }
+
+    public function requestRefund(Request $request, Booking $booking)
+    {
+        abort_if($booking->user_id !== Auth::id(), 403);
+
+        if (! in_array($booking->payment_status, ['paid', 'dp_paid'], true) || (float) $booking->paid_amount <= 0) {
+            return back()->withErrors(['refund' => 'Hanya booking yang sudah dibayar yang dapat mengajukan refund.']);
+        }
+
+        if ($booking->booking_status === 'completed') {
+            return back()->withErrors(['refund' => 'Booking yang sudah selesai tidak dapat diajukan refund.']);
+        }
+
+        $booking->loadMissing('court.venue');
+        if (! $booking->court->venue->allow_cancellation) {
+            return back()->withErrors(['refund' => 'Sesuai kebijakan venue ini, pesanan yang sudah dibayar tidak dapat di-refund.']);
+        }
+
+        if (in_array($booking->refund_status, ['requested', 'completed'], true)) {
+            return back()->withErrors(['refund' => 'Pengajuan refund untuk booking ini sudah diproses.']);
+        }
+
+        $data = $request->validate([
+            'refund_bank_name' => ['required', 'string', 'max:60'],
+            'refund_account_number' => ['required', 'string', 'max:50'],
+            'refund_account_holder' => ['required', 'string', 'max:100'],
+            'refund_reason' => ['required', 'string', 'max:500'],
+        ]);
+
+        $submitted = DB::transaction(function () use ($booking, $data) {
+            $locked = Booking::lockForUpdate()->findOrFail($booking->id);
+
+            if (
+                $locked->booking_status === 'completed'
+                || in_array($locked->refund_status, ['requested', 'completed'], true)
+            ) {
+                return false;
+            }
+
+            $locked->update([
+                'booking_status' => 'cancelled',
+                'refund_status' => 'requested',
+                'refund_amount' => $locked->paid_amount,
+                'refund_bank_name' => trim($data['refund_bank_name']),
+                'refund_account_number' => trim($data['refund_account_number']),
+                'refund_account_holder' => trim($data['refund_account_holder']),
+                'refund_reason' => trim($data['refund_reason']),
+                'refund_admin_note' => null,
+                'refund_requested_at' => now(),
+                'refund_processed_at' => null,
+            ]);
+
+            return true;
+        });
+
+        if (! $submitted) {
+            return back()->withErrors(['refund' => 'Pengajuan refund untuk booking ini sudah diproses.']);
+        }
+
+        AdminNotification::create([
+            'title' => 'Pengajuan Refund: '.$booking->booking_code,
+            'message' => "{$booking->customer_name} mengajukan refund Rp ".number_format($booking->paid_amount, 0, ',', '.')." ke {$data['refund_bank_name']} ({$data['refund_account_number']}).",
+            'link' => route('admin.bookings.index', ['filter' => 'refund']),
+            'is_read' => false,
+        ]);
+
+        return back()->with('status', 'Booking dibatalkan dan pengajuan refund sudah masuk. Admin akan memproses transfer ke rekening kamu.');
+    }
+
+    public function refundProof(Booking $booking)
+    {
+        abort_if($booking->user_id !== Auth::id() && Auth::user()->role !== 'admin', 403);
+        abort_unless($booking->refund_proof && Storage::disk('local')->exists($booking->refund_proof), 404);
+
+        return Storage::disk('local')->response($booking->refund_proof);
     }
 }

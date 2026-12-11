@@ -41,6 +41,8 @@ class ReportController extends Controller
                 'Status Pembayaran',
                 'Status Booking',
                 'Metode Pembayaran',
+                'Status Refund',
+                'Nominal Refund',
             ]);
 
             foreach ($bookings as $booking) {
@@ -63,6 +65,8 @@ class ReportController extends Controller
                     $booking->payment_status,
                     $booking->booking_status,
                     $this->sanitizeCsvCell($booking->payment_method ?? '-'),
+                    $booking->refund_status ?? '-',
+                    (int) round($booking->refund_amount ?? 0),
                 ]);
             }
 
