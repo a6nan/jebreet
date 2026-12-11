@@ -394,8 +394,15 @@ class SecurityFixesTest extends TestCase
             $weekday->addDay();
         }
 
-        // Booking creation sends BookingInvoiceMail
+        // Checkout page displays user email and custom-customer toggle wrapper
         $this->actingAs($user)
+            ->get(route('bookings.create', $venue))
+            ->assertStatus(200)
+            ->assertSee($user->email)
+            ->assertSee('id="custom-customer-fields"', false);
+
+        // Booking creation sends BookingInvoiceMail and flashes recipient email
+        $response = $this->actingAs($user)
             ->post(route('bookings.store', $venue), [
                 'court_id' => $court->id,
                 'booking_date' => $weekday->toDateString(),
@@ -403,12 +410,26 @@ class SecurityFixesTest extends TestCase
                 'customer_mode' => 'account',
                 'payment_type' => 'full',
                 'payment_method' => 'QRIS',
-            ])
-            ->assertRedirect();
+            ]);
+
+        $response->assertRedirect();
+        $this->assertStringContainsString($user->email, (string) session('status'));
 
         $booking = Booking::firstOrFail();
         Mail::assertSent(BookingInvoiceMail::class, fn ($mail) => $mail->hasTo($user->email));
         Mail::assertNotSent(BookingConfirmedMail::class);
+
+        // Resend email before payment sends BookingInvoiceMail again; other users get 403
+        $this->actingAs($otherUser)
+            ->post(route('bookings.resend-email', $booking))
+            ->assertStatus(403);
+
+        $this->actingAs($user)
+            ->post(route('bookings.resend-email', $booking))
+            ->assertRedirect()
+            ->assertSessionHas('status', "Invoice berhasil dikirim ulang ke {$user->email}.");
+
+        Mail::assertSent(BookingInvoiceMail::class, 2);
 
         $invoiceHtml = (new BookingInvoiceMail($booking))->render();
         $this->assertStringContainsString('INVOICE PEMBAYARAN', $invoiceHtml);
@@ -420,6 +441,14 @@ class SecurityFixesTest extends TestCase
             ->assertSessionHasNoErrors();
 
         Mail::assertSent(BookingConfirmedMail::class, 1);
+
+        // Resend email after payment sends BookingConfirmedMail
+        $this->actingAs($user)
+            ->post(route('bookings.resend-email', $booking))
+            ->assertRedirect()
+            ->assertSessionHas('status', "E-Receipt berhasil dikirim ulang ke {$user->email}.");
+
+        Mail::assertSent(BookingConfirmedMail::class, 2);
 
         // Admin manual status update to paid also triggers BookingConfirmedMail on new payment
         $manualBooking = Booking::create([

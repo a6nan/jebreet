@@ -159,30 +159,33 @@
                             </h2>
                             <div class="mt-[14px] space-y-[10px] text-[13px]">
                                 <label class="flex items-center gap-[8px] cursor-pointer font-medium">
-                                    <input type="radio" name="customer_mode" value="account" checked class="accent-[#073f36]">
-                                    <span>Sesuai data akun ({{ auth()->user()->name }})</span>
+                                    <input type="radio" name="customer_mode" value="account" @checked(old('customer_mode', 'account') === 'account') class="accent-[#073f36]">
+                                    <span>Sesuai data akun ({{ auth()->user()->name }} - {{ auth()->user()->email }})</span>
                                 </label>
                                 <label class="flex items-center gap-[8px] cursor-pointer font-medium">
-                                    <input type="radio" name="customer_mode" value="custom" class="accent-[#073f36]">
+                                    <input type="radio" name="customer_mode" value="custom" @checked(old('customer_mode') === 'custom') class="accent-[#073f36]">
                                     <span>Gunakan data pemesan lain</span>
                                 </label>
 
-                                <div class="pt-[6px] space-y-[10px]">
+                                <div id="custom-customer-fields" class="pt-[6px] space-y-[10px] {{ old('customer_mode') === 'custom' ? '' : 'hidden' }}">
                                     <input
                                         type="text"
                                         name="customer_name"
+                                        value="{{ old('customer_name') }}"
                                         placeholder="Nama pemesan"
                                         class="w-full h-[44px] px-[14px] bg-white border border-[#dce4db] focus:border-[#073f36] rounded-[12px] text-[13px] focus:outline-none"
                                     >
                                     <input
                                         type="text"
                                         name="customer_phone"
+                                        value="{{ old('customer_phone') }}"
                                         placeholder="No. HP / WA"
                                         class="w-full h-[44px] px-[14px] bg-white border border-[#dce4db] focus:border-[#073f36] rounded-[12px] text-[13px] focus:outline-none"
                                     >
                                     <input
                                         type="email"
                                         name="customer_email"
+                                        value="{{ old('customer_email') }}"
                                         placeholder="Email"
                                         class="w-full h-[44px] px-[14px] bg-white border border-[#dce4db] focus:border-[#073f36] rounded-[12px] text-[13px] focus:outline-none"
                                     >
@@ -292,6 +295,27 @@
 
     {{-- 5. FOOTER (#104f43) --}}
     @include('partials.public-footer')
+
+    <script>
+        (function () {
+            const radios = document.querySelectorAll('input[name="customer_mode"]');
+            const customFields = document.getElementById('custom-customer-fields');
+            if (!radios.length || !customFields) return;
+
+            const inputs = customFields.querySelectorAll('input');
+            const syncCustomerFields = () => {
+                const selected = document.querySelector('input[name="customer_mode"]:checked');
+                const isCustom = selected && selected.value === 'custom';
+                customFields.classList.toggle('hidden', !isCustom);
+                inputs.forEach((input) => {
+                    input.disabled = !isCustom;
+                });
+            };
+
+            radios.forEach((radio) => radio.addEventListener('change', syncCustomerFields));
+            syncCustomerFields();
+        })();
+    </script>
 
 </body>
 </html>
