@@ -304,21 +304,41 @@ class BookingController extends Controller
             ]);
         }
 
+        $invoiceSent = false;
+        $invoiceFailed = false;
+
         try {
             if ($booking->customer_email) {
                 Mail::to($booking->customer_email)->send(new BookingInvoiceMail($booking));
+                $invoiceSent = true;
             }
         } catch (Throwable $e) {
-            Log::warning('Gagal mengirim BookingInvoiceMail: '.$e->getMessage());
+            $invoiceFailed = true;
+            Log::warning('Gagal mengirim BookingInvoiceMail', [
+                'booking_code' => $booking->booking_code,
+                'email' => $booking->customer_email,
+                'error' => $e->getMessage(),
+            ]);
         }
 
-        if ($snap['success']) {
-            return redirect()->route('bookings.show', $booking)
-                ->with('status', 'Pesanan berhasil dibuat. Silakan selesaikan pembayaran.');
+        $statusMessage = $snap['success']
+            ? 'Pesanan berhasil dibuat. Silakan selesaikan pembayaran.'
+            : 'Pesanan berhasil dibuat. Klik tombol bayar untuk melanjutkan pembayaran.';
+
+        if ($invoiceSent) {
+            $statusMessage .= " Invoice telah dikirim ke {$booking->customer_email}.";
         }
 
-        return redirect()->route('bookings.show', $booking)
-            ->with('status', 'Pesanan berhasil dibuat. Klik tombol bayar untuk melanjutkan pembayaran.');
+        $redirect = redirect()->route('bookings.show', $booking)->with('status', $statusMessage);
+
+        if ($invoiceFailed) {
+            $redirect->with(
+                'mail_warning',
+                "Email invoice ke {$booking->customer_email} belum berhasil dikirim. Kamu bisa klik Kirim Ulang Email di halaman ini."
+            );
+        }
+
+        return $redirect;
     }
 
     public function myBookings()
@@ -345,6 +365,37 @@ class BookingController extends Controller
         $booking->load(['court.venue', 'user']);
 
         return view('bookings.receipt', compact('booking'));
+    }
+
+    public function resendEmail(Booking $booking)
+    {
+        abort_if($booking->user_id !== Auth::id() && Auth::user()->role !== 'admin', 403);
+
+        if (! $booking->customer_email) {
+            return back()->withErrors(['mail' => 'Alamat email pemesan tidak tersedia pada booking ini.']);
+        }
+
+        $booking->loadMissing('court.venue');
+        $isPaid = in_array($booking->payment_status, ['paid', 'dp_paid'], true);
+        $label = $isPaid ? 'E-Receipt' : 'Invoice';
+
+        try {
+            Mail::to($booking->customer_email)->send(
+                $isPaid ? new BookingConfirmedMail($booking) : new BookingInvoiceMail($booking)
+            );
+        } catch (Throwable $e) {
+            Log::warning("Gagal mengirim ulang {$label}", [
+                'booking_code' => $booking->booking_code,
+                'email' => $booking->customer_email,
+                'error' => $e->getMessage(),
+            ]);
+
+            return back()->withErrors([
+                'mail' => "Gagal mengirim {$label} ke {$booking->customer_email}. Coba lagi beberapa saat lagi.",
+            ]);
+        }
+
+        return back()->with('status', "{$label} berhasil dikirim ulang ke {$booking->customer_email}.");
     }
 
     public function confirmPayment(Request $request, Booking $booking, MidtransService $midtrans)

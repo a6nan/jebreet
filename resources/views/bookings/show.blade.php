@@ -30,6 +30,11 @@
                 {{ session('status') }}
             </div>
         @endif
+        @if(session('mail_warning'))
+            <div class="mb-[18px] rounded-[14px] border border-[#f2dca8] bg-[#fef6e6] px-[16px] py-[12px] text-[13px] font-medium text-[#9b6500]">
+                {{ session('mail_warning') }}
+            </div>
+        @endif
         @if($errors->any())
             <div class="mb-[18px] rounded-[14px] border border-[#e3b5b5] bg-[#fdf2f2] px-[16px] py-[12px] text-[13px] text-[#9b2c2c]">
                 {{ $errors->first() }}
@@ -124,6 +129,9 @@
                         {{ $booking->customer_name }}
                     </p>
                     <p class="text-[11px] text-[#cbdbcb]">{{ $booking->customer_phone }}</p>
+                    @if($booking->customer_email)
+                        <p class="text-[11px] text-[#cbdbcb] truncate">{{ $booking->customer_email }}</p>
+                    @endif
                 </div>
             </div>
 
@@ -155,12 +163,25 @@
                         <h2 class="font-['Poppins',sans-serif] font-bold text-[18px] text-[#073f36]">
                             Rincian Booking &amp; Pembayaran
                         </h2>
-                        <a
-                            href="{{ route('bookings.receipt', $booking) }}"
-                            class="inline-flex items-center px-[12px] py-[6px] rounded-[10px] bg-[#e8ede2] hover:bg-[#dbe5d2] text-[#073f36] font-semibold text-[12px] transition-colors"
-                        >
-                            {{ in_array($booking->payment_status, ['paid', 'dp_paid'], true) ? 'Lihat & Cetak E-Receipt' : 'Lihat & Cetak Invoice' }}
-                        </a>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <a
+                                href="{{ route('bookings.receipt', $booking) }}"
+                                class="inline-flex items-center px-[12px] py-[6px] rounded-[10px] bg-[#e8ede2] hover:bg-[#dbe5d2] text-[#073f36] font-semibold text-[12px] transition-colors"
+                            >
+                                {{ in_array($booking->payment_status, ['paid', 'dp_paid'], true) ? 'Lihat & Cetak E-Receipt' : 'Lihat & Cetak Invoice' }}
+                            </a>
+                            @if($booking->customer_email)
+                                <form method="POST" action="{{ route('bookings.resend-email', $booking) }}" class="inline">
+                                    @csrf
+                                    <button
+                                        type="submit"
+                                        class="inline-flex items-center px-[12px] py-[6px] rounded-[10px] border border-[#dce4db] bg-white hover:bg-[#faf9f4] text-[#073f36] font-semibold text-[12px] transition-colors cursor-pointer"
+                                    >
+                                        Kirim Ulang Email
+                                    </button>
+                                </form>
+                            @endif
+                        </div>
                     </div>
 
                     <div class="mt-[14px] space-y-[10px] text-[13px] md:text-[14px]">
