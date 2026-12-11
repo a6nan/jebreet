@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}?v=2">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}?v=2">
+    <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}?v=2">
     <title>Moderasi Ulasan - Admin</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -71,7 +73,11 @@
                                 </div>
 
                                 <p class="text-[13px] sm:text-[14px] text-[#073c38] leading-[1.5]">
-                                    “{{ $r->comment ?: 'Tidak ada komentar teks.' }}”
+                                    @if($r->comment)
+                                        “{{ $r->comment }}”
+                                    @else
+                                        <span class="italic text-[#586a60]">Tanpa komentar tertulis.</span>
+                                    @endif
                                 </p>
 
                                 <p class="text-[12px] text-[#586a60]">

@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}?v=2">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}?v=2">
+    <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}?v=2">
     <title>Dashboard Admin - JEBREET!</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -86,7 +88,7 @@
                                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2Z"/>
                                 </svg>
-                                <span>Kelola Bookings</span>
+                                <span>Kelola Booking</span>
                             </a>
                             <a href="{{ route('admin.schedules.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-[10px] text-[#d8e7df] hover:bg-white/10 hover:text-white transition-colors">
                                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
@@ -168,7 +170,7 @@
                             Dashboard Admin JEBREET!
                         </h1>
                         <p class="mt-1 text-[13px] sm:text-[14px] text-[#586a60]">
-                            Ringkasan operasional venue, reservasi, pendapatan, dan komunitas dalam satu tampilan.
+                            Ringkasan pendapatan, reservasi, venue, dan pelanggan.
                         </p>
                     </div>
 
@@ -188,9 +190,9 @@
                     <div class="lg:col-span-6 bg-[#073f36] text-[#f7f6f0] rounded-[20px] p-5 sm:p-6 flex flex-col justify-between">
                         <div class="flex items-start justify-between gap-4">
                             <div>
-                                <p class="text-[12px] font-medium text-[#cbdbcb]">Total Pendapatan (Paid &amp; DP Paid)</p>
+                                <p class="text-[12px] font-medium text-[#cbdbcb]">Total Pendapatan</p>
                                 <p class="mt-2 font-['Poppins',sans-serif] font-bold text-[26px] sm:text-[32px] leading-tight text-white">
-                                    Rp {{ number_format($totalRevenue ?? 0) }}
+                                    Rp {{ number_format($totalRevenue ?? 0, 0, ',', '.') }}
                                 </p>
                             </div>
                             <div class="w-10 h-10 rounded-[12px] bg-white/10 flex items-center justify-center shrink-0">
@@ -201,9 +203,9 @@
                         </div>
 
                         <div class="mt-5 pt-3.5 border-t border-white/15 flex items-center justify-between text-[12px]">
-                            <span class="text-[#cbdbcb]">Rekap transaksi terkonfirmasi</span>
+                            <span class="text-[#cbdbcb]">Dari pembayaran lunas &amp; DP</span>
                             <a href="{{ route('admin.bookings.index') }}" class="font-semibold text-[#dbe6b7] hover:underline">
-                                Kelola Bookings &rarr;
+                                Kelola Booking &rarr;
                             </a>
                         </div>
                     </div>
@@ -212,7 +214,7 @@
                     <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <a href="{{ route('admin.bookings.index') }}" class="bg-white border border-[#dce4db] hover:border-[#073f36] rounded-[20px] p-5 flex flex-col justify-between transition-colors">
                             <div class="flex items-center justify-between">
-                                <p class="text-[12px] font-medium text-[#586a60]">Total Bookings</p>
+                                <p class="text-[12px] font-medium text-[#586a60]">Total Booking</p>
                                 <span class="w-9 h-9 rounded-[10px] bg-[#e6ede3] text-[#073f36] flex items-center justify-center">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2Z"/>
@@ -274,12 +276,12 @@
                 {{-- Quick Module Access --}}
                 <section>
                     <h2 class="font-['Poppins',sans-serif] font-bold text-[17px] text-[#073f36] mb-3">
-                        Akses Cepat Modul Admin
+                        Menu Cepat
                     </h2>
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
                         <a href="{{ route('admin.bookings.index') }}" class="bg-white border border-[#dce4db] hover:border-[#073f36] rounded-[16px] p-4 flex items-center justify-between gap-3 transition-colors">
                             <div>
-                                <p class="font-semibold text-[14px] text-[#073f36]">Kelola Bookings</p>
+                                <p class="font-semibold text-[14px] text-[#073f36]">Kelola Booking</p>
                                 <p class="text-[12px] text-[#586a60] mt-0.5">Verifikasi status reservasi &amp; pembayaran</p>
                             </div>
                             <span class="text-[#073f36] font-semibold text-sm">&rarr;</span>

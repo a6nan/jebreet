@@ -2,38 +2,76 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
-    <title>Verifikasi OTP - Jebreet</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}?v=2">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}?v=2">
+    <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}?v=2">
+    <title>Verifikasi Email - JEBREET!</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
-    <h1>Verifikasi Email</h1>
-    <p>Masukkan 6 digit kode OTP yang dikirim ke <strong>{{ $email }}</strong>.</p>
-
-    @if (session('status'))
-        <p style="color: green;">{{ session('status') }}</p>
-    @endif
-
-    @if ($errors->any())
-        <p style="color: red;">{{ $errors->first() }}</p>
-    @endif
-
-    <form method="POST" action="{{ route('otp.verify') }}">
-        @csrf
-        <div>
-            <label>Kode OTP (6 digit):</label><br>
-            <input type="text" name="otp_code" maxlength="6" required autofocus>
+<body class="bg-[#f7f6f0] min-h-screen flex items-center justify-center p-4 font-['Inter',sans-serif] text-[#073f36] antialiased">
+    <div class="w-full max-w-[440px] bg-white border border-[#dce4db] rounded-[24px] shadow-[0px_8px_24px_0px_rgba(7,63,54,0.08)] p-6 sm:p-8 space-y-5">
+        <div class="text-center space-y-2">
+            <a href="{{ route('home') }}" class="inline-flex items-center justify-center px-3.5 py-1.5 rounded-[12px] bg-[#003f36]">
+                <img src="{{ asset('assets/figma/jebreet-logo-white.svg') }}" alt="JEBREET" class="h-[34px] w-auto object-contain">
+            </a>
+            <h1 class="pt-2 font-['Poppins',sans-serif] font-bold text-[22px] text-[#073f36]">
+                Verifikasi Email
+            </h1>
+            <p class="text-[13px] text-[#586a60]">
+                Masukkan 6 digit kode OTP yang dikirim ke <strong class="text-[#073f36]">{{ $email }}</strong>.
+            </p>
         </div>
-        <br>
-        <button type="submit">Verifikasi</button>
-    </form>
 
-    <br>
+        @if (session('status'))
+            <div class="rounded-[12px] bg-[#e8ede2] border border-[#c1dcc9] px-4 py-3 text-[13px] text-[#073f36] font-medium">
+                {{ session('status') }}
+            </div>
+        @endif
 
-    <form method="POST" action="{{ route('otp.resend') }}">
-        @csrf
-        <button type="submit">Kirim Ulang OTP</button>
-    </form>
+        @if ($errors->any())
+            <div class="rounded-[12px] bg-red-50 border border-red-200 px-4 py-3 text-[13px] text-red-700 font-medium">
+                {{ $errors->first() }}
+            </div>
+        @endif
 
-    <p><a href="{{ route('login') }}">Kembali ke halaman Login</a></p>
+        <form method="POST" action="{{ route('otp.verify') }}" class="space-y-4">
+            @csrf
+            <div>
+                <label for="verify-otp" class="block font-semibold text-[13px] text-[#073f36] mb-1.5">Kode OTP (6 digit)</label>
+                <input
+                    id="verify-otp"
+                    type="text"
+                    name="otp_code"
+                    maxlength="6"
+                    inputmode="numeric"
+                    placeholder="123456"
+                    required
+                    autofocus
+                    class="w-full h-[46px] px-4 bg-white border border-[#dce4db] focus:border-[#073f36] rounded-[12px] text-[15px] tracking-[0.2em] text-[#073f36] focus:outline-none"
+                >
+            </div>
+
+            <button
+                type="submit"
+                class="w-full h-[46px] rounded-[12px] bg-[#073f36] hover:bg-[#052e27] transition-colors text-white font-['Poppins',sans-serif] font-semibold text-[14px] cursor-pointer"
+            >
+                Verifikasi
+            </button>
+        </form>
+
+        <form method="POST" action="{{ route('otp.resend') }}" class="text-center">
+            @csrf
+            <button type="submit" class="text-[13px] font-semibold text-[#177b6d] hover:underline cursor-pointer">
+                Belum terima kode? Kirim ulang OTP
+            </button>
+        </form>
+
+        <div class="pt-2 border-t border-[#dce4db] text-center">
+            <a href="{{ route('login') }}" class="text-[13px] font-semibold text-[#586a60] hover:text-[#073f36]">
+                &larr; Kembali ke halaman masuk
+            </a>
+        </div>
+    </div>
 </body>
 </html>

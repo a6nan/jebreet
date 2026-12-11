@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}?v=2">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}?v=2">
+    <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}?v=2">
     <title>Pengaturan Profil Admin - JEBREET!</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -27,7 +29,7 @@
                         Pengaturan Profil &amp; Password Admin
                     </h1>
                     <p class="mt-1 text-[13px] sm:text-[14px] text-[#586a60]">
-                        Kelola informasi akun administrator dan perbarui kata sandi keamanan secara berkala.
+                        Perbarui profil admin dan password akun.
                     </p>
                 </div>
 

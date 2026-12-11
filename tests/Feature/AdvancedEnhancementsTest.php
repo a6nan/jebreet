@@ -122,8 +122,8 @@ class AdvancedEnhancementsTest extends TestCase
             ->assertStatus(200)
             ->assertSee('Happy Hour')
             ->assertSee('Peak Hour')
-            ->assertSee('80,000')
-            ->assertSee('115,000');
+            ->assertSee('80.000')
+            ->assertSee('115.000');
 
         // Book 17:00 (100k) + 18:00 (115k Peak) = 215,000
         $this->actingAs($user)

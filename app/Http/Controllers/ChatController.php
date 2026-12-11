@@ -21,7 +21,7 @@ class ChatController extends Controller
         $apiKey = config('services.gemini.key');
         if (! $apiKey) {
             return response()->json([
-                'reply' => 'Asisten AI belum dikonfigurasi (GEMINI_API_KEY kosong).',
+                'reply' => 'Layanan chat belum tersedia saat ini.',
             ], 503);
         }
 
@@ -118,7 +118,7 @@ class ChatController extends Controller
             ."3. Sertakan tautan booking langsung ke halaman booking venue/lapangan terkait dalam format HTML <a href=\"URL_BOOKING\">Booking Sekarang</a>.\n"
             ."4. Promo aktif: kode JEBREET10 (diskon 10%, min transaksi Rp50.000) dan MABAR20K (potongan Rp20.000, min transaksi Rp100.000). Pembayaran mendukung Lunas 100% atau DP 50% via Midtrans (QRIS & Virtual Account), serta penukaran Jebreet Points.";
 
-        $model = config('services.gemini.model', 'gemini-2.5-flash');
+        $model = config('services.gemini.model', 'gemini-3.5-flash-lite');
         $payload = [
             'system_instruction' => [
                 'parts' => [['text' => $systemPrompt]],
@@ -133,8 +133,8 @@ class ChatController extends Controller
 
         $endpoints = str_starts_with($apiKey, 'AQ.')
             ? [
-                "https://aiplatform.googleapis.com/v1/publishers/google/models/{$model}:generateContent",
                 "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent",
+                "https://aiplatform.googleapis.com/v1/publishers/google/models/{$model}:generateContent",
             ]
             : [
                 "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent",
@@ -173,7 +173,7 @@ class ChatController extends Controller
         }
 
         return response()->json([
-            'reply' => 'Asisten Gemini sedang sibuk. Coba beberapa saat lagi.',
+            'reply' => 'Admin sedang sibuk. Coba lagi sebentar atau hubungi kami lewat WhatsApp.',
         ], 502);
     }
 }

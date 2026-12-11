@@ -77,6 +77,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
     Route::match(['put', 'patch'], '/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::get('/bookings/{booking:booking_code}', [BookingController::class, 'show'])->name('bookings.show');
+    Route::get('/bookings/{booking:booking_code}/receipt', [BookingController::class, 'receipt'])->name('bookings.receipt');
     Route::post('/bookings/{booking:booking_code}/pay', [BookingController::class, 'confirmPayment'])->name('bookings.pay');
     Route::post('/bookings/{booking:booking_code}/pay-remaining', [BookingController::class, 'payRemaining'])->name('bookings.pay-remaining');
     Route::post('/bookings/{booking:booking_code}/reschedule', [BookingController::class, 'reschedule'])->name('bookings.reschedule');

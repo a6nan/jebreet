@@ -347,7 +347,7 @@ class AdvancedFeaturesTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.dashboard'))
             ->assertStatus(200)
-            ->assertSee('220,000');
+            ->assertSee('220.000');
 
         $csvResponse = $this->actingAs($admin)->get(route('admin.reports.bookings.csv'));
         $csvResponse->assertStatus(200);

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\BookingConfirmedMail;
+use App\Mail\BookingInvoiceMail;
 use App\Models\AdminNotification;
 use App\Models\Booking;
 use App\Models\Court;
@@ -13,7 +15,10 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Throwable;
 
 class BookingController extends Controller
 {
@@ -297,13 +302,23 @@ class BookingController extends Controller
                 'payment_url' => $snap['redirect_url'] ?? null,
                 'midtrans_order_id' => $snap['order_id'] ?? $booking->booking_code,
             ]);
+        }
 
+        try {
+            if ($booking->customer_email) {
+                Mail::to($booking->customer_email)->send(new BookingInvoiceMail($booking));
+            }
+        } catch (Throwable $e) {
+            Log::warning('Gagal mengirim BookingInvoiceMail: '.$e->getMessage());
+        }
+
+        if ($snap['success']) {
             return redirect()->route('bookings.show', $booking)
-                ->with('status', 'Order berhasil dibuat! Silakan selesaikan pembayaran melalui Midtrans.');
+                ->with('status', 'Pesanan berhasil dibuat. Silakan selesaikan pembayaran.');
         }
 
         return redirect()->route('bookings.show', $booking)
-            ->with('status', 'Order berhasil dibuat. Klik tombol bayar untuk memuat ulang pembayaran Midtrans.');
+            ->with('status', 'Pesanan berhasil dibuat. Klik tombol bayar untuk melanjutkan pembayaran.');
     }
 
     public function myBookings()
@@ -322,6 +337,14 @@ class BookingController extends Controller
         $booking->load(['court.venue', 'review']);
 
         return view('bookings.show', compact('booking'));
+    }
+
+    public function receipt(Booking $booking)
+    {
+        abort_if($booking->user_id !== Auth::id() && Auth::user()->role !== 'admin', 403);
+        $booking->load(['court.venue', 'user']);
+
+        return view('bookings.receipt', compact('booking'));
     }
 
     public function confirmPayment(Request $request, Booking $booking, MidtransService $midtrans)
@@ -350,7 +373,7 @@ class BookingController extends Controller
                     'midtrans_order_id' => $snap['order_id'] ?? $booking->booking_code,
                 ]);
 
-                return back()->with('status', 'Token pembayaran Midtrans siap! Klik tombol Bayar Sekarang.');
+                return back()->with('status', 'Halaman pembayaran siap. Klik Bayar Sekarang.');
             }
 
             return back()->withErrors(['payment' => $snap['message']]);
@@ -362,6 +385,8 @@ class BookingController extends Controller
             return back()->withErrors(['payment' => $statusResult['message']]);
         }
 
+        $previousPaymentStatus = $booking->payment_status;
+
         $midtrans->applyTransactionStatus(
             $booking,
             $statusResult['transaction_status'],
@@ -370,15 +395,27 @@ class BookingController extends Controller
         );
         $booking->refresh();
 
+        if (
+            $previousPaymentStatus !== $booking->payment_status
+            && in_array($booking->payment_status, ['paid', 'dp_paid'], true)
+            && $booking->customer_email
+        ) {
+            try {
+                Mail::to($booking->customer_email)->send(new BookingConfirmedMail($booking));
+            } catch (Throwable $e) {
+                Log::warning('Gagal mengirim BookingConfirmedMail: '.$e->getMessage());
+            }
+        }
+
         if ($booking->payment_status === 'paid' || ($booking->payment_status === 'dp_paid' && ! $isPelunasanPending)) {
-            return back()->with('status', 'Pembayaran berhasil diverifikasi Midtrans! E-Ticket siap digunakan.');
+            return back()->with('status', 'Pembayaran berhasil diverifikasi. E-Ticket kamu siap digunakan.');
         }
 
         if (in_array($booking->payment_status, ['expired', 'failed'], true)) {
-            return back()->withErrors(['payment' => 'Transaksi Midtrans kedaluwarsa atau gagal.']);
+            return back()->withErrors(['payment' => 'Pembayaran kedaluwarsa atau gagal.']);
         }
 
-        return back()->with('status', 'Pembayaran masih berstatus pending di Midtrans. Silakan selesaikan pembayaran.');
+        return back()->with('status', 'Pembayaran masih menunggu penyelesaian. Silakan selesaikan pembayaranmu.');
     }
 
     public function payRemaining(Booking $booking, MidtransService $midtrans)
@@ -403,7 +440,7 @@ class BookingController extends Controller
                 'midtrans_order_id' => $snap['order_id'] ?? ($booking->booking_code.'-PELUNASAN'),
             ]);
 
-            return back()->with('status', 'Token pelunasan sisa DP 50% siap! Klik Bayar Sekarang untuk melunasi via Midtrans.');
+            return back()->with('status', 'Tagihan pelunasan siap. Klik Bayar Pelunasan untuk melanjutkan.');
         }
 
         return back()->withErrors(['payment' => $snap['message']]);
