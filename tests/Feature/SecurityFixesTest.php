@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Mail\BookingConfirmedMail;
+use App\Mail\BookingInvoiceMail;
 use App\Models\AdminNotification;
 use App\Models\Booking;
 use App\Models\Court;
@@ -47,10 +48,10 @@ class SecurityFixesTest extends TestCase
         return [$venue, $court];
     }
 
-    public function test_gemini_routes_aq_key_to_vertex_with_fallback_and_rate_limits(): void
+    public function test_gemini_uses_header_auth_with_vertex_fallback_for_aq_keys_and_rate_limits(): void
     {
         config()->set('services.gemini.key', 'AQ.FakeVertexKey12345');
-        config()->set('services.gemini.model', 'gemini-2.5-flash');
+        config()->set('services.gemini.model', 'gemini-3.5-flash-lite');
 
         $calledUrls = [];
         $capturedHeaders = [];
@@ -59,24 +60,24 @@ class SecurityFixesTest extends TestCase
             $calledUrls[] = $request->url();
             $capturedHeaders[] = $request->header('x-goog-api-key');
 
-            if (str_contains($request->url(), 'aiplatform.googleapis.com')) {
+            if (str_contains($request->url(), 'generativelanguage.googleapis.com')) {
                 return Http::response(['error' => ['message' => 'Not found']], 404);
             }
 
             return Http::response([
                 'candidates' => [[
-                    'content' => ['parts' => [['text' => 'Halo dari fallback AI Studio!']]],
+                    'content' => ['parts' => [['text' => 'Halo dari fallback Vertex!']]],
                 ]],
             ], 200);
         });
 
         $this->postJson(route('chat.gemini'), ['message' => 'Halo'])
             ->assertStatus(200)
-            ->assertJson(['reply' => 'Halo dari fallback AI Studio!']);
+            ->assertJson(['reply' => 'Halo dari fallback Vertex!']);
 
         $this->assertCount(2, $calledUrls);
-        $this->assertStringStartsWith('https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent', $calledUrls[0]);
-        $this->assertStringStartsWith('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', $calledUrls[1]);
+        $this->assertStringStartsWith('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent', $calledUrls[0]);
+        $this->assertStringStartsWith('https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-3.5-flash-lite:generateContent', $calledUrls[1]);
         $this->assertStringNotContainsString('key=', $calledUrls[0]);
         $this->assertSame(['AQ.FakeVertexKey12345'], $capturedHeaders[0]);
 
@@ -364,5 +365,107 @@ class SecurityFixesTest extends TestCase
 
         $this->assertStringContainsString("'=CMD(\"\"calc\"\")", $csv);
         $this->assertStringContainsString("'+0812345", $csv);
+    }
+
+    public function test_invoice_and_ereceipt_emails_plus_printable_receipt_page(): void
+    {
+        Mail::fake();
+        config()->set('services.midtrans.server_key', 'test-server-key');
+        config()->set('services.midtrans.is_production', false);
+
+        Http::fake([
+            'https://app.sandbox.midtrans.com/snap/v1/transactions' => Http::response([
+                'token' => 'snap-inv-1',
+                'redirect_url' => 'https://app.sandbox.midtrans.com/snap/v2/vtweb/snap-inv-1',
+            ], 201),
+            'https://api.sandbox.midtrans.com/v2/*' => Http::response([
+                'transaction_status' => 'settlement',
+                'fraud_status' => 'accept',
+            ], 200),
+        ]);
+
+        [$venue, $court] = $this->seedVenueAndCourt();
+        $user = User::factory()->create(['role' => 'user']);
+        $otherUser = User::factory()->create(['role' => 'user']);
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $weekday = now()->addDays(5);
+        while ($weekday->isWeekend()) {
+            $weekday->addDay();
+        }
+
+        // Booking creation sends BookingInvoiceMail
+        $this->actingAs($user)
+            ->post(route('bookings.store', $venue), [
+                'court_id' => $court->id,
+                'booking_date' => $weekday->toDateString(),
+                'hours' => [10],
+                'customer_mode' => 'account',
+                'payment_type' => 'full',
+                'payment_method' => 'QRIS',
+            ])
+            ->assertRedirect();
+
+        $booking = Booking::firstOrFail();
+        Mail::assertSent(BookingInvoiceMail::class, fn ($mail) => $mail->hasTo($user->email));
+        Mail::assertNotSent(BookingConfirmedMail::class);
+
+        $invoiceHtml = (new BookingInvoiceMail($booking))->render();
+        $this->assertStringContainsString('INVOICE PEMBAYARAN', $invoiceHtml);
+        $this->assertStringContainsString('Bayar Sekarang', $invoiceHtml);
+
+        // Manual payment check sends BookingConfirmedMail on transition to paid
+        $this->actingAs($user)
+            ->post(route('bookings.pay', $booking))
+            ->assertSessionHasNoErrors();
+
+        Mail::assertSent(BookingConfirmedMail::class, 1);
+
+        // Admin manual status update to paid also triggers BookingConfirmedMail on new payment
+        $manualBooking = Booking::create([
+            'booking_code' => 'JBR-ADM-MAIL',
+            'user_id' => $user->id,
+            'court_id' => $court->id,
+            'customer_name' => $user->name,
+            'customer_phone' => '0812345',
+            'customer_email' => 'custom@example.com',
+            'booking_date' => $weekday->copy()->addDay()->toDateString(),
+            'start_time' => '11:00:00',
+            'end_time' => '12:00:00',
+            'duration_hours' => 1,
+            'subtotal_price' => 100000,
+            'discount_amount' => 0,
+            'total_price' => 100000,
+            'payment_type' => 'full',
+            'paid_amount' => 100000,
+            'payment_status' => 'unpaid',
+            'booking_status' => 'pending',
+            'payment_method' => 'BCA_VA',
+        ]);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.bookings.status', $manualBooking), [
+                'booking_status' => 'confirmed',
+                'payment_status' => 'paid',
+            ])
+            ->assertSessionHasNoErrors();
+
+        Mail::assertSent(BookingConfirmedMail::class, fn ($mail) => $mail->hasTo('custom@example.com'));
+
+        // Printable receipt route: owner & admin allowed, other user 403
+        $this->actingAs($user)
+            ->get(route('bookings.receipt', $booking))
+            ->assertStatus(200)
+            ->assertSee('E-Receipt Pembayaran Resmi')
+            ->assertSee($booking->booking_code)
+            ->assertSee('100.000');
+
+        $this->actingAs($admin)
+            ->get(route('bookings.receipt', $booking))
+            ->assertStatus(200);
+
+        $this->actingAs($otherUser)
+            ->get(route('bookings.receipt', $booking))
+            ->assertStatus(403);
     }
 }

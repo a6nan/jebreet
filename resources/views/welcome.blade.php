@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}?v=2">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}?v=2">
+    <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}?v=2">
     <title>JEBREET! - Reservasi Lapangan Olahraga</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
@@ -35,7 +37,7 @@
                 <input
                     type="text"
                     name="q"
-                    placeholder="Cari venue atau olahraga . . . ."
+                    placeholder="Cari venue atau olahraga..."
                     class="w-full bg-transparent font-['Poppins',sans-serif] text-[13px] md:text-[15px] text-[#073f36] placeholder:text-[#4b7062] focus:outline-none"
                 >
                 <button type="submit" aria-label="Cari" class="w-[34px] h-[34px] md:w-[42px] md:h-[42px] rounded-[8px] md:rounded-[9px] bg-[#177b6d] flex items-center justify-center shrink-0 cursor-pointer hover:bg-[#0f5e53] transition-colors">
@@ -61,7 +63,7 @@
             $sportCards = [
                 ['label' => 'Basket', 'slug' => 'basket', 'icon' => 'assets/figma/home/ca918.svg', 'size' => 'w-[34px] h-[34px] md:w-[52px] md:h-[52px]'],
                 ['label' => 'Futsal', 'slug' => 'futsal', 'icon' => 'assets/figma/home/dc865.svg', 'size' => 'w-[36px] h-[36px] md:w-[56px] md:h-[56px]'],
-                ['label' => 'Tennis', 'slug' => 'tenis', 'icon' => 'assets/figma/home/6ef85.svg', 'size' => 'w-[32px] h-[32px] md:w-[49px] md:h-[49px]'],
+                ['label' => 'Tenis', 'slug' => 'tenis', 'icon' => 'assets/figma/home/6ef85.svg', 'size' => 'w-[32px] h-[32px] md:w-[49px] md:h-[49px]'],
                 ['label' => 'Padel', 'slug' => 'padel', 'icon' => 'assets/figma/home/5d872.svg', 'size' => 'w-[34px] h-[34px] md:w-[52px] md:h-[52px]'],
                 ['label' => 'Badminton', 'slug' => 'badminton', 'icon' => 'assets/figma/home/84d8b.svg', 'size' => 'w-[30px] h-[30px] md:w-[45px] md:h-[45px]'],
             ];
@@ -110,7 +112,7 @@
 
         {{-- Mobile Scroll Indicator Hint --}}
         <div class="md:hidden mt-[6px] px-[20px] flex items-center justify-between text-[11px] text-[#586a60]">
-            <span>Geser ke kanan untuk lihat semua olahraga</span>
+            <span>Geser untuk lihat lainnya</span>
             <div class="w-[48px] h-[4px] rounded-full bg-[#dce4db] overflow-hidden">
                 <div id="sport-scroll-bar" class="h-full w-1/2 rounded-full bg-[#073f36] transition-all duration-150"></div>
             </div>
@@ -141,10 +143,10 @@
                         >
                         <a
                             href="{{ route('venues.show', $venue) }}"
-                            aria-label="Simpan favorit"
+                            aria-label="Lihat detail {{ $venue->name }}"
                             class="absolute right-[12px] top-[12px] w-[34px] h-[34px] md:w-[37px] md:h-[37px] rounded-full bg-[#073c38]/85 flex items-center justify-center hover:bg-[#073c38] transition-colors"
                         >
-                            <img src="{{ asset('assets/figma/home/ad140.svg') }}" alt="Favorit" class="w-[20px] h-[20px] md:w-[22px] md:h-[22px]">
+                            <img src="{{ asset('assets/figma/home/ad140.svg') }}" alt="Detail {{ $venue->name }}" class="w-[20px] h-[20px] md:w-[22px] md:h-[22px]">
                         </a>
                     </div>
 
@@ -178,7 +180,7 @@
                                     Mulai dari
                                 </p>
                                 <p class="font-['Inter',sans-serif] font-bold text-[15px] md:text-[16.5px] leading-[22px] text-[#073c38]">
-                                    Rp {{ number_format($venue->starting_price, 0, ',', '.') }} / sesi
+                                    Rp {{ number_format($venue->starting_price, 0, ',', '.') }} / jam
                                 </p>
                             </div>
 
@@ -232,7 +234,7 @@
         <div class="flex flex-col items-center text-center">
             <div class="inline-flex items-center px-[12px] md:px-[16px] py-[4px] rounded-[12px] md:rounded-[15px] bg-[#e8ede2]">
                 <span class="font-['Poppins',sans-serif] font-bold text-[11px] md:text-[11.5px] leading-[16px] md:leading-[20px] text-[#0a5145]">
-                    Our Testimonials
+                    Testimoni Pemain
                 </span>
             </div>
 
@@ -290,7 +292,7 @@
             @empty
                 <div class="md:col-span-3 bg-[#f7f6f0] border border-[#d8e0d2] rounded-[14px] p-[24px] text-center">
                     <p class="font-['Inter',sans-serif] text-[14px] text-[#4b7062]">
-                        Belum ada testimoni pemain yang ditampilkan. Jadilah yang pertama berbagi pengalaman bermainmu!
+                        Belum ada ulasan pemain. Selesaikan booking pertamamu untuk berbagi cerita.
                     </p>
                 </div>
             @endforelse
@@ -316,101 +318,17 @@
     </section>
 
     {{-- 7. FOOTER (#104f43) --}}
-    <footer class="relative bg-[#104f43] text-[#f5f7f2] overflow-hidden mt-auto">
-        {{-- Bottom-right green wave (Mobile & Desktop) --}}
-        <img src="{{ asset('assets/figma/home/6e456.svg') }}" alt="" class="md:hidden pointer-events-none absolute right-0 bottom-0 w-[170px] h-[180px]">
-        <img src="{{ asset('assets/figma/home/9f2b9.svg') }}" alt="" class="hidden md:block pointer-events-none absolute right-0 bottom-0 w-[289px] h-[306px]">
+    @include('partials.public-footer', ['hasChatDrawer' => true])
 
-        <div class="max-w-[1200px] mx-auto px-[20px] md:px-[32px] xl:px-0 pt-[30px] md:pt-[65px] pb-[28px] md:pb-[56px] relative z-10">
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-[24px] md:gap-[32px]">
-                {{-- Brand & Address --}}
-                <div class="md:col-span-5 flex flex-col justify-between">
-                    <div>
-                        <div aria-label="JEBREET">
-                            <img src="{{ asset('assets/figma/jebreet-logo-white.svg') }}" alt="JEBREET" class="h-[46px] md:h-[58px] w-auto object-contain -ml-[6px]">
-                        </div>
-
-                        {{-- Address --}}
-                        <div class="mt-[16px] md:mt-[20px] flex items-start gap-[6px]">
-                            <img src="{{ asset('assets/figma/home/2ed3d.svg') }}" alt="" class="w-[12px] h-[12px] md:w-[15px] md:h-[15px] mt-[1px] shrink-0">
-                            <p class="font-['Poppins',sans-serif] text-[11px] md:text-[12px] leading-[16px] md:leading-[18px] text-[#d8e7df] max-w-[280px] md:max-w-[320px]">
-                                Kampus UNESA 1, Gedung A10,<br> Jl. Ketintang Wiyata,<br>Ketintang, Gayungan, Surabaya, East Java 60231
-                        </div>
-                    </div>
-
-                    {{-- Social Icons (Desktop position) --}}
-                    <div class="hidden md:flex items-center gap-[20px] mt-[48px]">
-                        <a href="#" aria-label="Instagram" class="w-[20px] h-[20px] hover:opacity-80">
-                            <img src="{{ asset('assets/figma/home/3a2ff.svg') }}" alt="Instagram" class="w-full h-full">
-                        </a>
-                        <a href="#" aria-label="TikTok" class="w-[20px] h-[20px] hover:opacity-80">
-                            <img src="{{ asset('assets/figma/home/d6e44.svg') }}" alt="TikTok" class="w-full h-full">
-                        </a>
-                    </div>
-                </div>
-
-                {{-- Fitur & Tentang --}}
-                <div class="md:col-span-4 grid grid-cols-2 gap-x-[18px]">
-                    <div>
-                        <h4 class="font-['Inter',sans-serif] font-semibold text-[14px] md:text-[18px] leading-[22px] text-[#f5f7f2]">Fitur</h4>
-                        <ul class="mt-[6px] md:mt-[16px] space-y-[8px] md:space-y-[14px] font-['Inter',sans-serif] text-[13px] md:text-[15px] leading-[20px] text-[#d8e7df]">
-                            <li><a href="{{ route('matches.index') }}" class="hover:text-white">Open Play</a></li>
-                            <li><a href="{{ route('venues.explore') }}" class="hover:text-white">Venue Booking</a></li>
-                            <li><a href="{{ auth()->check() ? route('bookings.index') : route('login') }}" class="hover:text-white">Riwayat Booking</a></li>
-                        </ul>
-                    </div>
-
-                    <div>
-                        <h4 class="font-['Inter',sans-serif] font-semibold text-[14px] md:text-[18px] leading-[22px] text-[#f5f7f2]">Tentang</h4>
-                        <ul class="mt-[6px] md:mt-[16px] space-y-[8px] md:space-y-[14px] font-['Inter',sans-serif] text-[13px] md:text-[15px] leading-[20px] text-[#d8e7df]">
-                            <li><a href="#gemini-chat-toggle" onclick="toggleChatDrawer()" class="hover:text-white">Pusat Bantuan</a></li>
-                            <li><a href="#" class="hover:text-white">Syarat &amp; Ketentuan</a></li>
-                            <li><a href="#" class="hover:text-white">Kebijakan Privasi</a></li>
-                        </ul>
-                    </div>
-                </div>
-
-                {{-- Hubungi Kami --}}
-                <div class="md:col-span-3">
-                    <h4 class="font-['Inter',sans-serif] font-semibold text-[14px] md:text-[18px] leading-[22px] text-[#f5f7f2]">Hubungi Kami</h4>
-                    <div class="mt-[10px] md:mt-[16px] space-y-[10px] md:space-y-[14px] font-['Inter',sans-serif] text-[13px] md:text-[15px] leading-[20px] text-[#f5f7f2]">
-                        <a href="mailto:jebreetcourt@gmail.com" class="flex items-center gap-[8px] hover:underline">
-                            <img src="{{ asset('assets/figma/home/4751f.svg') }}" alt="" class="w-[18px] h-[18px] shrink-0">
-                            <span>jebreetcourt@gmail.com</span>
-                        </a>
-                        <a href="https://wa.me/6281357035751" class="flex items-center gap-[8px] hover:underline">
-                            <img src="{{ asset('assets/figma/home/e7f96.svg') }}" alt="" class="w-[18px] h-[18px] shrink-0">
-                            <span>+62 813-5703-5751</span>
-                        </a>
-                        <button type="button" onclick="toggleChatDrawer()" class="flex items-center gap-[8px] hover:underline cursor-pointer">
-                            <img src="{{ asset('assets/figma/home/5f686.svg') }}" alt="" class="w-[18px] h-[18px] shrink-0">
-                            <span>Contact us</span>
-                        </button>
-                    </div>
-
-                    {{-- Social Icons (Mobile position) --}}
-                    <div class="mt-[18px] flex md:hidden items-center gap-[16px]">
-                        <a href="#" aria-label="Instagram" class="w-[20px] h-[20px] hover:opacity-80">
-                            <img src="{{ asset('assets/figma/home/3a2ff.svg') }}" alt="Instagram" class="w-full h-full">
-                        </a>
-                        <a href="#" aria-label="TikTok" class="w-[20px] h-[20px] hover:opacity-80">
-                            <img src="{{ asset('assets/figma/home/d6e44.svg') }}" alt="TikTok" class="w-full h-full">
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </footer>
-
-    {{-- Floating Gemini AI Assistant Drawer --}}
+    {{-- Floating Chat Admin Drawer --}}
     <div class="fixed bottom-4 right-4 z-50 flex flex-col items-end">
         <div id="gemini-chatbox" class="hidden mb-2 w-[320px] sm:w-[360px] bg-white border border-[#d8e0d2] rounded-[16px] shadow-xl overflow-hidden">
             <div class="bg-[#003f36] text-white px-4 py-2.5 flex items-center justify-between">
-                <span class="font-['Poppins',sans-serif] font-semibold text-[12px]">Admin JEBREET!</span>
+                <span class="font-['Poppins',sans-serif] font-semibold text-[12px]">Admin Jebreet</span>
                 <button type="button" onclick="toggleChatDrawer()" class="text-white/80 hover:text-white text-sm cursor-pointer">&times;</button>
             </div>
             <div id="chat-messages" class="h-[200px] overflow-y-auto p-3 space-y-2 text-[12px] bg-[#faf9f4] text-[#073c38]">
-                <div><em>Halo! Yuk ngobrol dengan Admin Jebreet.</em></div>
+                <div><em>Halo! Mau tanya jadwal lapangan atau cara booking?</em></div>
             </div>
             <form id="chat-form" class="p-2 bg-white border-t border-[#d8e0d2] flex gap-1.5">
                 <input type="text" id="chat-input" placeholder="Tulis pertanyaan..." class="flex-1 text-[12px] px-2.5 py-1.5 rounded-[8px] border border-[#d9dcd9] focus:outline-none focus:border-[#073f36]" required>
@@ -422,10 +340,10 @@
             id="gemini-chat-toggle"
             type="button"
             onclick="toggleChatDrawer()"
-            aria-label="Tanya Asisten AI Jebreet"
+            aria-label="Tanya Admin Jebreet"
             class="w-[46px] h-[46px] rounded-full bg-[#073f36] text-white shadow-lg border border-white/20 flex items-center justify-center hover:bg-[#0b5748] transition-colors cursor-pointer"
         >
-            <img src="{{ asset('assets/figma/home/5f686.svg') }}" alt="Chat AI" class="w-[20px] h-[20px]">
+            <img src="{{ asset('assets/figma/home/5f686.svg') }}" alt="Chat Admin" class="w-[20px] h-[20px]">
         </button>
     </div>
 
@@ -554,15 +472,20 @@
                 body: JSON.stringify({ message: msg })
             });
 
+            if (res.status === 419) {
+                appendChatMessage('Admin Jebreet', 'Sesi halaman kedaluwarsa. Silakan refresh halaman lalu coba lagi.', false);
+                return;
+            }
+
             if (res.status === 429) {
-                appendChatMessage('Jebreet AI', 'Terlalu banyak permintaan. Tunggu sebentar sebelum mengirim pesan lagi.', false);
+                appendChatMessage('Admin Jebreet', 'Terlalu banyak permintaan. Tunggu sebentar sebelum mengirim pesan lagi.', false);
                 return;
             }
 
             const data = await res.json();
-            appendChatMessage('Jebreet AI', data.reply ?? 'Maaf, terjadi gangguan.', true);
+            appendChatMessage('Admin Jebreet', data.reply ?? 'Maaf, terjadi gangguan.', true);
         } catch (err) {
-            appendChatMessage('Jebreet AI', 'Maaf, koneksi ke asisten sedang bermasalah. Silakan coba lagi.', false);
+            appendChatMessage('Admin Jebreet', 'Maaf, koneksi sedang bermasalah. Silakan coba lagi.', false);
         }
     });
 

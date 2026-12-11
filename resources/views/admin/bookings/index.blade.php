@@ -3,14 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
-    <title>Kelola Bookings - Admin</title>
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}?v=2">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}?v=2">
+    <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}?v=2">
+    <title>Kelola Booking - Admin</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-[#f7f6f0] min-h-screen antialiased font-['Inter',sans-serif] text-[#073f36]">
 
     <div class="min-h-screen flex flex-col lg:flex-row">
-        @include('admin.partials.sidebar', ['active' => 'bookings', 'mobileTitle' => 'Kelola Bookings'])
+        @include('admin.partials.sidebar', ['active' => 'bookings', 'mobileTitle' => 'Kelola Booking'])
 
         {{-- MAIN CONTENT --}}
         <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 xl:p-10">
@@ -26,10 +28,10 @@
                     <div class="mt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                         <div>
                             <h1 class="font-['Poppins',sans-serif] font-bold text-[24px] sm:text-[28px] leading-[1.3] text-[#073f36]">
-                                Daftar Semua Booking
+                                Kelola Booking
                             </h1>
                             <p class="mt-1 text-[13px] sm:text-[14px] text-[#586a60]">
-                                Pantau seluruh reservasi lapangan dan perbarui status booking maupun pembayarannya.
+                                Pantau seluruh reservasi lapangan dan perbarui status booking atau pembayaran.
                             </p>
                         </div>
 
@@ -56,15 +58,15 @@
                         <p class="mt-1 font-['Poppins',sans-serif] font-bold text-[22px] text-[#073f36]">{{ $bookings->count() }}</p>
                     </div>
                     <div class="bg-white border border-[#dce4db] rounded-[16px] p-4">
-                        <p class="text-[12px] text-[#586a60]">Confirmed</p>
+                        <p class="text-[12px] text-[#586a60]">Terkonfirmasi</p>
                         <p class="mt-1 font-['Poppins',sans-serif] font-bold text-[22px] text-[#073f36]">{{ $bookings->where('booking_status', 'confirmed')->count() }}</p>
                     </div>
                     <div class="bg-white border border-[#dce4db] rounded-[16px] p-4">
-                        <p class="text-[12px] text-[#586a60]">Pending</p>
+                        <p class="text-[12px] text-[#586a60]">Menunggu</p>
                         <p class="mt-1 font-['Poppins',sans-serif] font-bold text-[22px] text-[#8b6500]">{{ $bookings->where('booking_status', 'pending')->count() }}</p>
                     </div>
                     <div class="bg-white border border-[#dce4db] rounded-[16px] p-4">
-                        <p class="text-[12px] text-[#586a60]">Lunas / DP Paid</p>
+                        <p class="text-[12px] text-[#586a60]">Sudah Dibayar</p>
                         <p class="mt-1 font-['Poppins',sans-serif] font-bold text-[22px] text-[#073f36]">{{ $bookings->whereIn('payment_status', ['paid', 'dp_paid'])->count() }}</p>
                     </div>
                 </section>
@@ -77,7 +79,7 @@
                                 <tr class="bg-[#faf9f4] border-b border-[#dce4db] text-[12px] font-semibold text-[#586a60] uppercase tracking-wider">
                                     <th class="py-3.5 px-4">Kode</th>
                                     <th class="py-3.5 px-4">Pemesan</th>
-                                    <th class="py-3.5 px-4">Venue / Court</th>
+                                    <th class="py-3.5 px-4">Venue &amp; Lapangan</th>
                                     <th class="py-3.5 px-4">Jadwal</th>
                                     <th class="py-3.5 px-4">Total</th>
                                     <th class="py-3.5 px-4">Status</th>
@@ -92,11 +94,24 @@
                                             'cancelled' => 'bg-red-50 text-red-700',
                                             default => 'bg-amber-50 text-[#8b6500]',
                                         };
+                                        $bLabel = match($b->booking_status) {
+                                            'confirmed' => 'Terkonfirmasi',
+                                            'completed' => 'Selesai',
+                                            'cancelled' => 'Dibatalkan',
+                                            default => 'Menunggu',
+                                        };
                                         $pBadge = match($b->payment_status) {
                                             'paid' => 'bg-[#073f36] text-white',
                                             'dp_paid' => 'bg-[#e8ede2] text-[#073f36]',
                                             'failed', 'expired' => 'bg-red-50 text-red-700',
                                             default => 'bg-slate-100 text-slate-600',
+                                        };
+                                        $pLabel = match($b->payment_status) {
+                                            'paid' => 'Lunas',
+                                            'dp_paid' => 'DP Lunas',
+                                            'expired' => 'Kedaluwarsa',
+                                            'failed' => 'Gagal',
+                                            default => 'Belum Dibayar',
                                         };
                                     @endphp
                                     <tr class="hover:bg-[#faf9f4]/60 transition-colors">
@@ -116,18 +131,18 @@
                                             <p class="text-[12px] text-[#586a60]">{{ substr($b->start_time, 0, 5) }}-{{ substr($b->end_time, 0, 5) }}</p>
                                         </td>
                                         <td class="py-3.5 px-4 whitespace-nowrap">
-                                            <p class="font-semibold text-[#073f36]">Rp {{ number_format($b->total_price) }}</p>
+                                            <p class="font-semibold text-[#073f36]">Rp {{ number_format($b->total_price, 0, ',', '.') }}</p>
                                             <span class="inline-block mt-0.5 text-[10px] font-semibold px-2 py-0.5 rounded bg-[#f7f6f0] border border-[#dce4db] text-[#586a60]">
-                                                {{ strtoupper($b->payment_type) }}
+                                                {{ $b->payment_type === 'dp' ? 'DP 50%' : 'LUNAS' }}
                                             </span>
                                         </td>
                                         <td class="py-3.5 px-4 whitespace-nowrap">
                                             <div class="flex flex-col items-start gap-1">
                                                 <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full {{ $bBadge }}">
-                                                    {{ $b->booking_status }}
+                                                    {{ $bLabel }}
                                                 </span>
                                                 <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full {{ $pBadge }}">
-                                                    {{ $b->payment_status }}
+                                                    {{ $pLabel }}
                                                 </span>
                                             </div>
                                         </td>
@@ -136,17 +151,17 @@
                                                 @csrf
                                                 @method('PATCH')
                                                 <select name="booking_status" class="h-[34px] px-2 bg-white border border-[#dce4db] rounded-[8px] text-[12px] text-[#073f36] focus:outline-none focus:border-[#073f36]">
-                                                    @foreach(['pending','confirmed','completed','cancelled'] as $st)
-                                                        <option value="{{ $st }}" @selected($b->booking_status === $st)>{{ $st }}</option>
+                                                    @foreach(['pending' => 'Menunggu', 'confirmed' => 'Terkonfirmasi', 'completed' => 'Selesai', 'cancelled' => 'Dibatalkan'] as $st => $stLabel)
+                                                        <option value="{{ $st }}" @selected($b->booking_status === $st)>{{ $stLabel }}</option>
                                                     @endforeach
                                                 </select>
                                                 <select name="payment_status" class="h-[34px] px-2 bg-white border border-[#dce4db] rounded-[8px] text-[12px] text-[#073f36] focus:outline-none focus:border-[#073f36]">
-                                                    @foreach(['unpaid','dp_paid','paid','expired','failed'] as $pst)
-                                                        <option value="{{ $pst }}" @selected($b->payment_status === $pst)>{{ $pst }}</option>
+                                                    @foreach(['unpaid' => 'Belum Dibayar', 'dp_paid' => 'DP Lunas', 'paid' => 'Lunas', 'expired' => 'Kedaluwarsa', 'failed' => 'Gagal'] as $pst => $pstLabel)
+                                                        <option value="{{ $pst }}" @selected($b->payment_status === $pst)>{{ $pstLabel }}</option>
                                                     @endforeach
                                                 </select>
                                                 <button type="submit" class="h-[34px] px-3 rounded-[8px] bg-[#073f36] hover:bg-[#052e27] text-white font-semibold text-[12px] transition-colors cursor-pointer">
-                                                    Update
+                                                    Simpan
                                                 </button>
                                             </form>
                                         </td>

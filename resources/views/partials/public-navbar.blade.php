@@ -44,8 +44,8 @@
 
         {{-- Right Actions --}}
         <div class="flex items-center gap-[8px] md:gap-[13px] shrink-0 font-['Poppins',sans-serif]">
-            <a href="{{ auth()->check() ? route('bookings.index') : route('login') }}" aria-label="Notifikasi" class="w-[34px] h-[34px] md:w-[24px] md:h-[24px] flex items-center justify-center hover:opacity-80 transition-opacity">
-                <img src="{{ asset('assets/figma/home/d984e.svg') }}" alt="Notifikasi" class="w-[22px] h-[22px]">
+            <a href="{{ auth()->check() ? route('bookings.index') : route('login') }}" aria-label="Booking Saya" class="w-[34px] h-[34px] md:w-[24px] md:h-[24px] flex items-center justify-center hover:opacity-80 transition-opacity">
+                <img src="{{ asset('assets/figma/home/d984e.svg') }}" alt="Booking Saya" class="w-[22px] h-[22px]">
             </a>
 
             @auth

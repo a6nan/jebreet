@@ -3,8 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
-    <title>Eksplorasi &amp; Pencarian Venue - JEBREET!</title>
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}?v=2">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}?v=2">
+    <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}?v=2">
+    <title>Cari Venue Olahraga - JEBREET!</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -27,10 +29,10 @@
             </a>
 
             <h1 class="mt-[16px] md:mt-[19px] font-['Poppins',sans-serif] font-bold text-[24px] sm:text-[32px] md:text-[40px] leading-[1.35] text-[#073f36]">
-                Eksplorasi &amp; Pencarian Venue
+                Cari Venue Olahraga
             </h1>
             <p class="mt-[6px] font-normal text-[14px] md:text-[16px] leading-[1.5] text-[#586a60]">
-                Temukan lapangan untuk olahraga favoritmu. Pilih venue, cek jadwal, lalu mulai main.
+                Pilih lapangan, cek jadwal kosong, lalu langsung booking.
             </p>
         </div>
 
@@ -213,106 +215,24 @@
                                 href="{{ route('venues.show', $venue) }}"
                                 class="mt-[18px] w-full h-[42px] bg-[#073f36] hover:bg-[#052e27] transition-colors rounded-[11px] flex items-center justify-center font-semibold text-[14px] text-white"
                             >
-                                Detail &amp; Cek Ketersediaan
+                                Lihat Jadwal
                             </a>
                         </div>
                     </article>
                 @empty
                     <div class="md:col-span-2 lg:col-span-3 bg-white border border-[#dce4db] rounded-[20px] p-10 text-center">
                         <p class="font-['Poppins',sans-serif] font-bold text-[18px] text-[#073f36]">Venue tidak ditemukan.</p>
-                        <p class="mt-1 text-[14px] text-[#586a60]">Coba ubah kata kunci atau reset filter pencarian Anda.</p>
+                        <p class="mt-1 text-[14px] text-[#586a60]">Coba ubah kata kunci atau reset filter pencarianmu.</p>
                         <a href="{{ route('venues.explore') }}" class="mt-4 inline-flex items-center justify-center px-5 py-2.5 rounded-[11px] bg-[#073f36] text-white font-semibold text-[13px] hover:bg-[#052e27] transition-colors">
                             Reset Filter
                         </a>
                     </div>
                 @endforelse
             </div>
-
-            <p class="mt-[28px] text-center text-[13px] text-[#586a60]">
-                Menampilkan {{ $venues->count() }} dari {{ $venues->count() }} venue
-            </p>
         </section>
     </main>
 
     {{-- 6. FOOTER (#104f43) --}}
-    <footer class="relative bg-[#104f43] text-[#f5f7f2] overflow-hidden mt-auto">
-        <img src="{{ asset('assets/figma/home/6e456.svg') }}" alt="" class="md:hidden pointer-events-none absolute right-0 bottom-0 w-[170px] h-[180px]">
-        <img src="{{ asset('assets/figma/home/9f2b9.svg') }}" alt="" class="hidden md:block pointer-events-none absolute right-0 bottom-0 w-[289px] h-[306px]">
-
-        <div class="max-w-[1200px] mx-auto px-[20px] md:px-[32px] xl:px-0 pt-[30px] md:pt-[65px] pb-[28px] md:pb-[56px] relative z-10">
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-[24px] md:gap-[32px]">
-                <div class="md:col-span-5 flex flex-col justify-between">
-                    <div>
-                        <div aria-label="JEBREET">
-                            <img src="{{ asset('assets/figma/jebreet-logo-white.svg') }}" alt="JEBREET" class="h-[46px] md:h-[58px] w-auto object-contain -ml-[6px]">
-                        </div>
-
-                        <div class="mt-[16px] md:mt-[20px] flex items-start gap-[6px]">
-                            <img src="{{ asset('assets/figma/home/2ed3d.svg') }}" alt="" class="w-[12px] h-[12px] md:w-[15px] md:h-[15px] mt-[1px] shrink-0">
-                            <p class="font-['Poppins',sans-serif] text-[8px] md:text-[10.5px] leading-[11px] md:leading-[16px] text-[#d8e7df] max-w-[235px] md:max-w-[300px]">
-                                Grand ITC Permata Hijau, Kantor Diamond No. 11 &amp; 12, Jl. Arteri Permata Hijau, Kota Administrasi Jakarta Selatan, DKI Jakarta, 12210, Indonesia
-                            </p>
-                        </div>
-                    </div>
-
-                    <div class="hidden md:flex items-center gap-[20px] mt-[48px]">
-                        <a href="#" aria-label="Instagram" class="w-[20px] h-[20px] hover:opacity-80">
-                            <img src="{{ asset('assets/figma/home/3a2ff.svg') }}" alt="Instagram" class="w-full h-full">
-                        </a>
-                        <a href="#" aria-label="TikTok" class="w-[20px] h-[20px] hover:opacity-80">
-                            <img src="{{ asset('assets/figma/home/d6e44.svg') }}" alt="TikTok" class="w-full h-full">
-                        </a>
-                    </div>
-                </div>
-
-                <div class="md:col-span-4 grid grid-cols-2 gap-x-[18px]">
-                    <div>
-                        <h4 class="font-['Inter',sans-serif] font-semibold text-[14px] md:text-[18px] leading-[22px] text-[#f5f7f2]">Fitur</h4>
-                        <ul class="mt-[6px] md:mt-[16px] space-y-[8px] md:space-y-[14px] font-['Inter',sans-serif] text-[13px] md:text-[15px] leading-[20px] text-[#d8e7df]">
-                            <li><a href="{{ route('matches.index') }}" class="hover:text-white">Open Play</a></li>
-                            <li><a href="{{ route('venues.explore') }}" class="hover:text-white">Venue Booking</a></li>
-                            <li><a href="{{ auth()->check() ? route('bookings.index') : route('login') }}" class="hover:text-white">Riwayat Booking</a></li>
-                        </ul>
-                    </div>
-
-                    <div>
-                        <h4 class="font-['Inter',sans-serif] font-semibold text-[14px] md:text-[18px] leading-[22px] text-[#f5f7f2]">Tentang</h4>
-                        <ul class="mt-[6px] md:mt-[16px] space-y-[8px] md:space-y-[14px] font-['Inter',sans-serif] text-[13px] md:text-[15px] leading-[20px] text-[#d8e7df]">
-                            <li><a href="{{ route('home') }}" class="hover:text-white">Pusat Bantuan</a></li>
-                            <li><a href="#" class="hover:text-white">Syarat &amp; Ketentuan</a></li>
-                            <li><a href="#" class="hover:text-white">Kebijakan Privasi</a></li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="md:col-span-3">
-                    <h4 class="font-['Inter',sans-serif] font-semibold text-[14px] md:text-[18px] leading-[22px] text-[#f5f7f2]">Hubungi Kami</h4>
-                    <div class="mt-[10px] md:mt-[16px] space-y-[10px] md:space-y-[14px] font-['Inter',sans-serif] text-[13px] md:text-[15px] leading-[20px] text-[#f5f7f2]">
-                        <a href="mailto:halo@jebreet.id" class="flex items-center gap-[8px] hover:underline">
-                            <img src="{{ asset('assets/figma/home/4751f.svg') }}" alt="" class="w-[18px] h-[18px] shrink-0">
-                            <span>halo@jebreet.id</span>
-                        </a>
-                        <a href="tel:+6281234567890" class="flex items-center gap-[8px] hover:underline">
-                            <img src="{{ asset('assets/figma/home/e7f96.svg') }}" alt="" class="w-[18px] h-[18px] shrink-0">
-                            <span>+62 812-3456-7890</span>
-                        </a>
-                        <a href="{{ route('home') }}" class="flex items-center gap-[8px] hover:underline">
-                            <img src="{{ asset('assets/figma/home/5f686.svg') }}" alt="" class="w-[18px] h-[18px] shrink-0">
-                            <span>Contact us</span>
-                        </a>
-                    </div>
-
-                    <div class="mt-[18px] flex md:hidden items-center gap-[16px]">
-                        <a href="#" aria-label="Instagram" class="w-[20px] h-[20px] hover:opacity-80">
-                            <img src="{{ asset('assets/figma/home/3a2ff.svg') }}" alt="Instagram" class="w-full h-full">
-                        </a>
-                        <a href="#" aria-label="TikTok" class="w-[20px] h-[20px] hover:opacity-80">
-                            <img src="{{ asset('assets/figma/home/d6e44.svg') }}" alt="TikTok" class="w-full h-full">
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </footer>
+    @include('partials.public-footer')
 </body>
 </html>

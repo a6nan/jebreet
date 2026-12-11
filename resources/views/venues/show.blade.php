@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}?v=2">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}?v=2">
+    <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}?v=2">
     <title>{{ $venue->name }} - JEBREET!</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -17,7 +19,7 @@
 
         <div class="mb-[16px]">
             <a href="{{ route('venues.explore') }}" class="inline-flex items-center gap-[6px] text-[13px] font-semibold text-[#177b6d] hover:underline">
-                &larr; Kembali ke Explore
+                &larr; Kembali ke Daftar Venue
             </a>
         </div>
 
@@ -85,7 +87,7 @@
                             href="{{ route('bookings.create', $venue) }}"
                             class="h-[48px] px-[24px] rounded-[12px] bg-[#073f36] hover:bg-[#052e27] transition-colors text-white font-['Poppins',sans-serif] font-semibold text-[14px] inline-flex items-center justify-center whitespace-nowrap"
                         >
-                            Cek Ketersediaan &amp; Booking Sekarang
+                            Booking Sekarang
                         </a>
                     </div>
                 </div>
@@ -96,7 +98,7 @@
         <section class="mt-[28px] md:mt-[36px]">
             <div class="flex items-center justify-between gap-4 mb-[16px]">
                 <h2 class="font-['Poppins',sans-serif] font-bold text-[20px] md:text-[24px] text-[#073f36]">
-                    Daftar Lapangan (Courts)
+                    Pilihan Lapangan
                 </h2>
                 <span class="text-[13px] text-[#586a60]">{{ $venue->courts->count() }} lapangan tersedia</span>
             </div>
@@ -123,9 +125,9 @@
                                     {{ $court->name }}
                                 </h3>
                                 <div class="mt-[8px] text-[13px] text-[#586a60] space-y-0.5">
-                                    <p>Weekday: <strong class="text-[#073f36]">Rp {{ number_format($court->price_per_hour) }}/jam</strong></p>
+                                    <p>Weekday: <strong class="text-[#073f36]">Rp {{ number_format($court->price_per_hour, 0, ',', '.') }}/jam</strong></p>
                                     @if($court->weekend_price_per_hour)
-                                        <p>Weekend: <strong class="text-[#073f36]">Rp {{ number_format($court->weekend_price_per_hour) }}/jam</strong></p>
+                                        <p>Weekend: <strong class="text-[#073f36]">Rp {{ number_format($court->weekend_price_per_hour, 0, ',', '.') }}/jam</strong></p>
                                     @endif
                                 </div>
                             </div>
@@ -136,7 +138,7 @@
                                 href="{{ route('bookings.create', ['venue' => $venue, 'court_id' => $court->id]) }}"
                                 class="w-full h-[40px] rounded-[10px] bg-[#e8ede2] hover:bg-[#073f36] text-[#073f36] hover:text-white transition-colors font-semibold text-[13px] inline-flex items-center justify-center"
                             >
-                                Pilih &amp; Cek Slot
+                                Pilih Lapangan
                             </a>
                         </div>
                     </article>
@@ -159,10 +161,10 @@
             <div class="lg:col-span-7 bg-white border border-[#dce4db] rounded-[20px] p-[20px] md:p-[24px]">
                 <div class="flex items-center justify-between gap-3 pb-[12px] border-b border-[#dce4db]">
                     <h2 class="font-['Poppins',sans-serif] font-bold text-[18px] text-[#073f36]">
-                        Ulasan Penyewa
+                        Ulasan Pemain
                     </h2>
                     <span class="px-[10px] py-[3px] rounded-full bg-[#e8ede2] text-[#073f36] font-semibold text-[12px]">
-                        Rating Rata-rata: {{ $venue->average_rating ?: '-' }}/5
+                        Rating: {{ $venue->average_rating ?: '-' }}/5
                     </span>
                 </div>
 
@@ -184,39 +186,7 @@
     </main>
 
     {{-- 5. FOOTER (#104f43) --}}
-    <footer class="relative bg-[#104f43] text-[#f5f7f2] overflow-hidden mt-auto">
-        <img src="{{ asset('assets/figma/home/6e456.svg') }}" alt="" class="md:hidden pointer-events-none absolute right-0 bottom-0 w-[170px] h-[180px]">
-        <img src="{{ asset('assets/figma/home/9f2b9.svg') }}" alt="" class="hidden md:block pointer-events-none absolute right-0 bottom-0 w-[289px] h-[306px]">
-
-        <div class="max-w-[1200px] mx-auto px-[20px] md:px-[32px] xl:px-0 pt-[30px] md:pt-[65px] pb-[28px] md:pb-[56px] relative z-10">
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-[24px] md:gap-[32px]">
-                <div class="md:col-span-5">
-                    <img src="{{ asset('assets/figma/jebreet-logo-white.svg') }}" alt="JEBREET" class="h-[46px] md:h-[58px] w-auto object-contain -ml-[6px]">
-                    <p class="mt-[16px] font-['Poppins',sans-serif] text-[9px] md:text-[10.5px] leading-[14px] text-[#d8e7df] max-w-[300px]">
-                        Grand ITC Permata Hijau, Kantor Diamond No. 11 &amp; 12, Jl. Arteri Permata Hijau, Jakarta Selatan, 12210
-                    </p>
-                </div>
-                <div class="md:col-span-3 md:pt-[18px]">
-                    <h4 class="font-['Poppins',sans-serif] font-bold text-[10px] md:text-[13px] tracking-[1px] text-[#f5f7f2] uppercase">NAVIGASI</h4>
-                    <ul class="mt-[12px] space-y-[10px] font-['Poppins',sans-serif] text-[10px] md:text-[13px] text-[#d8e7df]">
-                        <li><a href="{{ route('home') }}" class="hover:text-white">Home</a></li>
-                        <li><a href="{{ route('matches.index') }}" class="hover:text-white">Open Play</a></li>
-                        <li><a href="{{ route('venues.explore') }}" class="hover:text-white">Venue Booking</a></li>
-                    </ul>
-                </div>
-                <div class="md:col-span-4 md:pt-[18px]">
-                    <h4 class="font-['Poppins',sans-serif] font-bold text-[10px] md:text-[13px] tracking-[1px] text-[#f5f7f2] uppercase">HUBUNGI KAMI</h4>
-                    <div class="mt-[12px] space-y-[8px] font-['Poppins',sans-serif] text-[10px] md:text-[13px] text-[#d8e7df]">
-                        <p>jebreetcourt@gmail.com</p>
-                        <p>+62 852-9444-1919</p>
-                    </div>
-                </div>
-            </div>
-            <div class="mt-[28px] pt-[16px] border-t border-white/15">
-                <p class="font-['Poppins',sans-serif] text-[9px] md:text-[11px] text-[#c0d7cc]">© 2026 Jebreet. Seluruh hak cipta dilindungi.</p>
-            </div>
-        </div>
-    </footer>
+    @include('partials.public-footer')
 
 </body>
 </html>

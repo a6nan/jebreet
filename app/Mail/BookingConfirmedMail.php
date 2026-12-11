@@ -22,7 +22,7 @@ class BookingConfirmedMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'E-Ticket & Konfirmasi Booking - '.$this->booking->booking_code,
+            subject: 'E-Receipt & E-Ticket - '.$this->booking->booking_code.' | Jebreet',
         );
     }
 
@@ -30,6 +30,7 @@ class BookingConfirmedMail extends Mailable
     {
         return new Content(
             view: 'emails.booking-confirmed',
+            with: ['mode' => 'receipt'],
         );
     }
 }
