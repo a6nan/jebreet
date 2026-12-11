@@ -85,7 +85,7 @@
                         </div>
                         <a
                             href="{{ route('bookings.create', $venue) }}"
-                            class="h-[48px] px-[24px] rounded-[12px] bg-[#073f36] hover:bg-[#052e27] transition-colors text-white font-['Poppins',sans-serif] font-semibold text-[14px] inline-flex items-center justify-center whitespace-nowrap"
+                            class="jb-press h-[48px] px-[24px] rounded-[12px] bg-[#073f36] hover:bg-[#052e27] transition-colors text-white font-['Poppins',sans-serif] font-semibold text-[14px] inline-flex items-center justify-center whitespace-nowrap"
                         >
                             Booking Sekarang
                         </a>
@@ -103,12 +103,12 @@
                 <span class="text-[13px] text-[#586a60]">{{ $venue->courts->count() }} lapangan tersedia</span>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[18px]">
+            <div data-reveal-stagger class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[18px]">
                 @foreach($venue->courts as $court)
-                    <article class="bg-white border border-[#dce4db] rounded-[18px] overflow-hidden flex flex-col justify-between">
+                    <article data-reveal class="jb-card bg-white border border-[#dce4db] rounded-[18px] overflow-hidden flex flex-col justify-between">
                         <div>
                             <div class="h-[160px] bg-[#e8ede2] overflow-hidden">
-                                <img src="{{ $court->image_url }}" alt="{{ $court->name }}" class="w-full h-full object-cover">
+                                <img src="{{ $court->image_url }}" alt="{{ $court->name }}" class="jb-card-img w-full h-full object-cover">
                             </div>
                             <div class="p-[16px]">
                                 <div class="flex items-center gap-[6px]">

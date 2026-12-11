@@ -43,7 +43,7 @@
                     </div>
                     <a
                         href="{{ route('venues.explore') }}"
-                        class="h-[46px] px-[18px] rounded-[12px] bg-[#dbe6b7] hover:bg-[#cddba1] text-[#073f36] font-['Poppins',sans-serif] font-semibold text-[13px] inline-flex items-center justify-center transition-colors"
+                        class="jb-press h-[46px] px-[18px] rounded-[12px] bg-[#dbe6b7] hover:bg-[#cddba1] text-[#073f36] font-['Poppins',sans-serif] font-semibold text-[13px] inline-flex items-center justify-center transition-colors"
                     >
                         + Booking Baru
                     </a>
@@ -83,7 +83,7 @@
                     };
                 @endphp
 
-                <article class="bg-white border border-[#dce4db] hover:border-[#073f36]/40 transition-colors rounded-[20px] p-[18px] md:p-[24px]">
+                <article class="jb-card bg-white border border-[#dce4db] hover:border-[#073f36]/40 transition-colors rounded-[20px] p-[18px] md:p-[24px]">
                     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-[16px]">
                         <div class="space-y-[8px] min-w-0">
                             <div class="flex flex-wrap items-center gap-[8px]">
@@ -145,7 +145,7 @@
 
                             <a
                                 href="{{ route('bookings.show', $b) }}"
-                                class="h-[42px] px-[18px] rounded-[12px] bg-[#073f36] hover:bg-[#052e27] transition-colors text-white font-['Poppins',sans-serif] font-semibold text-[13px] inline-flex items-center justify-center whitespace-nowrap"
+                                class="jb-press h-[42px] px-[18px] rounded-[12px] bg-[#073f36] hover:bg-[#052e27] transition-colors text-white font-['Poppins',sans-serif] font-semibold text-[13px] inline-flex items-center justify-center whitespace-nowrap"
                             >
                                 Lihat E-Ticket
                             </a>

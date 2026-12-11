@@ -21,7 +21,7 @@
                 aria-label="Buka menu navigasi"
                 aria-expanded="false"
                 aria-controls="mobile-nav-dropdown"
-                class="md:hidden w-[38px] h-[38px] flex items-center justify-center rounded-[10px] text-white hover:bg-white/10 transition-colors cursor-pointer"
+                class="jb-press md:hidden w-[38px] h-[38px] flex items-center justify-center rounded-[10px] text-white hover:bg-white/10 transition-colors cursor-pointer"
             >
                 <svg class="w-[24px] h-[24px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <line x1="3" y1="6" x2="21" y2="6"></line>
@@ -63,7 +63,7 @@
                         aria-label="Notifikasi"
                         aria-expanded="false"
                         aria-controls="notif-dropdown"
-                        class="relative w-[34px] h-[34px] md:w-[30px] md:h-[30px] flex items-center justify-center rounded-full hover:bg-white/10 transition-colors cursor-pointer"
+                        class="jb-press relative w-[34px] h-[34px] md:w-[30px] md:h-[30px] flex items-center justify-center rounded-full hover:bg-white/10 transition-colors cursor-pointer"
                     >
                         <img src="{{ asset('assets/figma/home/d984e.svg') }}" alt="Notifikasi" class="w-[21px] h-[21px]">
                         @if($activeTotal > 0)
@@ -75,7 +75,7 @@
 
                     <div
                         id="notif-dropdown"
-                        class="hidden fixed left-3 right-3 top-[64px] sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-[12px] sm:w-[340px] z-50"
+                        class="jb-popover-enter hidden fixed left-3 right-3 top-[64px] sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-[12px] sm:w-[340px] z-50"
                     >
                         <div class="hidden sm:block absolute -top-[6px] right-[10px] w-[12px] h-[12px] rotate-45 bg-[#073f36] border-l border-t border-white/15"></div>
                         <div class="relative rounded-[18px] bg-white border border-[#dce4db] shadow-[0px_14px_34px_rgba(7,63,54,0.18)] overflow-hidden text-[#073f36] font-['Inter',sans-serif]">
@@ -172,7 +172,7 @@
 
                             {{-- Footer CTA --}}
                             <div class="border-t border-[#dce4db] bg-[#faf9f4] px-[18px] py-[12px]">
-                                <a href="{{ route('bookings.index') }}" class="w-full h-[38px] rounded-[10px] bg-[#073f36] hover:bg-[#052e27] text-white font-['Poppins',sans-serif] font-semibold text-[12.5px] flex items-center justify-center transition-colors">
+                                <a href="{{ route('bookings.index') }}" class="jb-press w-full h-[38px] rounded-[10px] bg-[#073f36] hover:bg-[#052e27] text-white font-['Poppins',sans-serif] font-semibold text-[12.5px] flex items-center justify-center transition-colors">
                                     Lihat Lebih Lanjut
                                 </a>
                             </div>
@@ -187,11 +187,11 @@
 
             @auth
                 @if(auth()->user()->role === 'admin')
-                    <a href="{{ route('admin.dashboard') }}" class="border md:border-[1.3px] border-white rounded-[24px] md:rounded-[39px] px-[12px] py-[6px] md:px-[16px] md:py-[5px] text-[12px] md:text-[13px] leading-none text-white hover:bg-white/10 transition-colors">
+                    <a href="{{ route('admin.dashboard') }}" class="jb-press border md:border-[1.3px] border-white rounded-[24px] md:rounded-[39px] px-[12px] py-[6px] md:px-[16px] md:py-[5px] text-[12px] md:text-[13px] leading-none text-white hover:bg-white/10 transition-colors">
                         Admin
                     </a>
                 @endif
-                <a href="{{ route('profile.index') }}" class="border md:border-[1.3px] border-white {{ $active === 'profile' ? 'bg-white/15' : '' }} rounded-[24px] md:rounded-[39px] px-[12px] py-[6px] md:px-[16px] md:py-[5px] text-[12px] md:text-[13px] leading-none text-white hover:bg-white/10 transition-colors inline-flex items-center gap-[6px]">
+                <a href="{{ route('profile.index') }}" class="jb-press border md:border-[1.3px] border-white {{ $active === 'profile' ? 'bg-white/15' : '' }} rounded-[24px] md:rounded-[39px] px-[12px] py-[6px] md:px-[16px] md:py-[5px] text-[12px] md:text-[13px] leading-none text-white hover:bg-white/10 transition-colors inline-flex items-center gap-[6px]">
                     <svg class="w-[14px] h-[14px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                         <circle cx="12" cy="7" r="4"></circle>
@@ -199,10 +199,10 @@
                     <span>Profil</span>
                 </a>
             @else
-                <a href="{{ route('login') }}" class="border md:border-[1.3px] border-white rounded-[24px] md:rounded-[39px] px-[13px] py-[6px] md:px-[20px] md:py-[5px] text-[12px] md:text-[13px] leading-none text-white hover:bg-white/10 transition-colors">
+                <a href="{{ route('login') }}" class="jb-press border md:border-[1.3px] border-white rounded-[24px] md:rounded-[39px] px-[13px] py-[6px] md:px-[20px] md:py-[5px] text-[12px] md:text-[13px] leading-none text-white hover:bg-white/10 transition-colors">
                     Masuk
                 </a>
-                <a href="{{ route('register') }}" class="border md:border-[1.3px] border-white rounded-[24px] md:rounded-[39px] px-[13px] py-[6px] md:px-[20px] md:py-[5px] text-[12px] md:text-[13px] leading-none text-white hover:bg-white/10 transition-colors">
+                <a href="{{ route('register') }}" class="jb-press border md:border-[1.3px] border-white rounded-[24px] md:rounded-[39px] px-[13px] py-[6px] md:px-[20px] md:py-[5px] text-[12px] md:text-[13px] leading-none text-white hover:bg-white/10 transition-colors">
                     Daftar
                 </a>
             @endauth
@@ -210,7 +210,7 @@
     </div>
 
     {{-- Mobile Dropdown Menu --}}
-    <div id="mobile-nav-dropdown" class="md:hidden hidden bg-[#003f36]/95 backdrop-blur-md border-t border-white/15 px-[16px] py-[12px] shadow-lg">
+    <div id="mobile-nav-dropdown" class="jb-popover-enter md:hidden hidden bg-[#003f36]/95 backdrop-blur-md border-t border-white/15 px-[16px] py-[12px] shadow-lg">
         <nav class="flex flex-col gap-[4px] font-['Poppins',sans-serif] text-[14px] text-white">
             <a href="{{ route('home') }}" class="px-[12px] py-[10px] rounded-[8px] hover:bg-white/10 transition-colors {{ $active === 'home' ? 'font-semibold bg-white/10' : '' }}">Home</a>
             <a href="{{ route('matches.index') }}" class="px-[12px] py-[10px] rounded-[8px] hover:bg-white/10 transition-colors {{ $active === 'matches' ? 'font-semibold bg-white/10' : '' }}">Open Play</a>

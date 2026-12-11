@@ -106,7 +106,7 @@
                     <div class="sm:col-span-2 lg:col-span-2">
                         <button
                             type="submit"
-                            class="w-full h-[54px] bg-[#073f36] hover:bg-[#052e27] transition-colors rounded-[12px] flex items-center justify-center gap-[10px] text-white font-semibold text-[16px] cursor-pointer"
+                            class="jb-press w-full h-[54px] bg-[#073f36] hover:bg-[#052e27] transition-colors rounded-[12px] flex items-center justify-center gap-[10px] text-white font-semibold text-[16px] cursor-pointer"
                         >
                             <img src="{{ asset('assets/figma/explore/00d83.svg') }}" alt="" class="w-[24px] h-[24px]">
                             <span>Filter</span>
@@ -150,16 +150,16 @@
                 </span>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[20px] md:gap-[24px]">
+            <div data-reveal-stagger class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[20px] md:gap-[24px]">
                 @forelse($venues as $venue)
-                    <article class="bg-[#faf9f4] border border-[#dce4db] rounded-[20px] overflow-hidden flex flex-col justify-between">
+                    <article data-reveal class="jb-card bg-[#faf9f4] border border-[#dce4db] rounded-[20px] overflow-hidden flex flex-col justify-between">
                         <div>
                             {{-- Venue Photo --}}
                             <div class="h-[192px] w-full overflow-hidden">
                                 <img
                                     src="{{ $venue->image_url }}"
                                     alt="{{ $venue->name }}"
-                                    class="w-full h-full object-cover"
+                                    class="jb-card-img w-full h-full object-cover"
                                 >
                             </div>
 
@@ -213,7 +213,7 @@
 
                             <a
                                 href="{{ route('venues.show', $venue) }}"
-                                class="mt-[18px] w-full h-[42px] bg-[#073f36] hover:bg-[#052e27] transition-colors rounded-[11px] flex items-center justify-center font-semibold text-[14px] text-white"
+                                class="jb-press mt-[18px] w-full h-[42px] bg-[#073f36] hover:bg-[#052e27] transition-colors rounded-[11px] flex items-center justify-center font-semibold text-[14px] text-white"
                             >
                                 Lihat Jadwal
                             </a>
