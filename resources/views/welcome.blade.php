@@ -327,7 +327,7 @@
                 <span class="font-['Poppins',sans-serif] font-semibold text-[12px]">Admin Jebreet</span>
                 <button type="button" onclick="toggleChatDrawer()" class="text-white/80 hover:text-white text-sm cursor-pointer">&times;</button>
             </div>
-            <div id="chat-messages" class="h-[200px] overflow-y-auto p-3 space-y-2 text-[12px] bg-[#faf9f4] text-[#073c38]">
+            <div id="chat-messages" class="h-[280px] overflow-y-auto p-3 space-y-2.5 text-[12px] leading-relaxed bg-[#faf9f4] text-[#073c38]">
                 <div><em>Halo! Mau tanya jadwal lapangan atau cara booking?</em></div>
             </div>
             <form id="chat-form" class="p-2 bg-white border-t border-[#d8e0d2] flex gap-1.5">
@@ -379,6 +379,30 @@
         return /^(https?:\/\/|\/)/i.test(url);
     }
 
+    function appendFormattedSegment(container, plainText) {
+        const lines = plainText.split('\n');
+        lines.forEach(function (line, lineIndex) {
+            if (lineIndex > 0) {
+                container.appendChild(document.createElement('br'));
+            }
+            const boldRegex = /\*\*(.+?)\*\*/g;
+            let last = 0;
+            let bMatch;
+            while ((bMatch = boldRegex.exec(line)) !== null) {
+                if (bMatch.index > last) {
+                    container.appendChild(document.createTextNode(line.slice(last, bMatch.index)));
+                }
+                const strong = document.createElement('strong');
+                strong.textContent = bMatch[1];
+                container.appendChild(strong);
+                last = boldRegex.lastIndex;
+            }
+            if (last < line.length) {
+                container.appendChild(document.createTextNode(line.slice(last)));
+            }
+        });
+    }
+
     function appendTextWithAutoLinks(container, plainText) {
         const urlRegex = /(https?:\/\/[^\s<>"')]+)/gi;
         let lastIndex = 0;
@@ -386,7 +410,7 @@
 
         while ((match = urlRegex.exec(plainText)) !== null) {
             if (match.index > lastIndex) {
-                container.appendChild(document.createTextNode(plainText.slice(lastIndex, match.index)));
+                appendFormattedSegment(container, plainText.slice(lastIndex, match.index));
             }
             const url = match[1];
             if (isSafeUrl(url)) {
@@ -404,7 +428,7 @@
         }
 
         if (lastIndex < plainText.length) {
-            container.appendChild(document.createTextNode(plainText.slice(lastIndex)));
+            appendFormattedSegment(container, plainText.slice(lastIndex));
         }
     }
 
@@ -461,6 +485,13 @@
         appendChatMessage('Kamu', msg, false);
         input.value = '';
 
+        const box = document.getElementById('chat-messages');
+        const typingRow = document.createElement('div');
+        typingRow.className = 'text-[#586a60] italic';
+        typingRow.textContent = 'Admin Jebreet sedang mengetik...';
+        box.appendChild(typingRow);
+        box.scrollTop = box.scrollHeight;
+
         try {
             const res = await fetch("{{ route('chat.gemini', [], false) }}", {
                 method: 'POST',
@@ -471,6 +502,8 @@
                 },
                 body: JSON.stringify({ message: msg })
             });
+
+            typingRow.remove();
 
             if (res.status === 419) {
                 appendChatMessage('Admin Jebreet', 'Sesi halaman kedaluwarsa. Silakan refresh halaman lalu coba lagi.', false);
@@ -485,6 +518,7 @@
             const data = await res.json();
             appendChatMessage('Admin Jebreet', data.reply ?? 'Maaf, terjadi gangguan.', true);
         } catch (err) {
+            typingRow.remove();
             appendChatMessage('Admin Jebreet', 'Maaf, koneksi sedang bermasalah. Silakan coba lagi.', false);
         }
     });
