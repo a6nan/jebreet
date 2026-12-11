@@ -764,4 +764,94 @@ class SecurityFixesTest extends TestCase
 
         $this->assertSame('requested', $dpBooking->fresh()->refund_status);
     }
+
+    public function test_navbar_notification_dropdown_shows_summary_and_my_bookings_link(): void
+    {
+        [$venue, $court] = $this->seedVenueAndCourt();
+        $user = User::factory()->create(['role' => 'user']);
+
+        // Guest does not get the authenticated notification dropdown
+        $this->get(route('home'))
+            ->assertStatus(200)
+            ->assertDontSee('id="notif-dropdown"', false);
+
+        // Seed unpaid + confirmed upcoming + refund requested bookings
+        Booking::create([
+            'booking_code' => 'JBR-NAV-1',
+            'user_id' => $user->id,
+            'court_id' => $court->id,
+            'customer_name' => $user->name,
+            'customer_phone' => '0812345',
+            'customer_email' => $user->email,
+            'booking_date' => now()->addDays(2)->toDateString(),
+            'start_time' => '09:00:00',
+            'end_time' => '10:00:00',
+            'duration_hours' => 1,
+            'subtotal_price' => 100000,
+            'discount_amount' => 0,
+            'total_price' => 100000,
+            'payment_type' => 'full',
+            'paid_amount' => 100000,
+            'payment_status' => 'unpaid',
+            'booking_status' => 'pending',
+            'payment_method' => 'QRIS',
+        ]);
+
+        Booking::create([
+            'booking_code' => 'JBR-NAV-2',
+            'user_id' => $user->id,
+            'court_id' => $court->id,
+            'customer_name' => $user->name,
+            'customer_phone' => '0812345',
+            'customer_email' => $user->email,
+            'booking_date' => now()->addDays(3)->toDateString(),
+            'start_time' => '10:00:00',
+            'end_time' => '11:00:00',
+            'duration_hours' => 1,
+            'subtotal_price' => 100000,
+            'discount_amount' => 0,
+            'total_price' => 100000,
+            'payment_type' => 'full',
+            'paid_amount' => 100000,
+            'payment_status' => 'paid',
+            'booking_status' => 'confirmed',
+            'payment_method' => 'QRIS',
+        ]);
+
+        Booking::create([
+            'booking_code' => 'JBR-NAV-3',
+            'user_id' => $user->id,
+            'court_id' => $court->id,
+            'customer_name' => $user->name,
+            'customer_phone' => '0812345',
+            'customer_email' => $user->email,
+            'booking_date' => now()->addDays(4)->toDateString(),
+            'start_time' => '11:00:00',
+            'end_time' => '12:00:00',
+            'duration_hours' => 1,
+            'subtotal_price' => 100000,
+            'discount_amount' => 0,
+            'total_price' => 100000,
+            'payment_type' => 'full',
+            'paid_amount' => 100000,
+            'payment_status' => 'paid',
+            'booking_status' => 'cancelled',
+            'refund_status' => 'requested',
+            'payment_method' => 'QRIS',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('home'))
+            ->assertStatus(200)
+            ->assertSee('id="notif-toggle"', false)
+            ->assertSee('id="notif-dropdown"', false)
+            ->assertSee('3 aktif')
+            ->assertSee('Menunggu Pembayaran')
+            ->assertSee('Menunggu Pelunasan DP')
+            ->assertSee('Jadwal Terkonfirmasi')
+            ->assertSee('Proses Refund')
+            ->assertSee($venue->name)
+            ->assertSee(route('bookings.index'), false)
+            ->assertSee('Lihat Lebih Lanjut');
+    }
 }
