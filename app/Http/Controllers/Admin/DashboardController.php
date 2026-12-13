@@ -14,13 +14,16 @@ class DashboardController extends Controller
 {
     public function index()
     {
+        $grossRevenue = (float) Booking::whereIn('payment_status', ['paid', 'dp_paid'])->sum('paid_amount');
+        $completedRefunds = (float) Booking::where('refund_status', 'completed')->sum('refund_amount');
+
         return view('admin.dashboard', [
             'totalVenues' => Venue::count(),
             'totalCourts' => Court::count(),
             'totalBookings' => Booking::count(),
             'totalMatches' => SportMatch::count(),
             'totalUsers' => User::where('role', 'user')->count(),
-            'totalRevenue' => (float) Booking::whereIn('payment_status', ['paid', 'dp_paid'])->sum('paid_amount'),
+            'totalRevenue' => max(0, $grossRevenue - $completedRefunds),
             'unreadNotifications' => AdminNotification::where('is_read', false)->count(),
         ]);
     }

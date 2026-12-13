@@ -8,6 +8,7 @@ use App\Models\SportMatch;
 use App\Models\Venue;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class MatchController extends Controller
 {
@@ -97,25 +98,35 @@ class MatchController extends Controller
 
     public function join(SportMatch $sportMatch)
     {
-        if ($sportMatch->status !== 'open') {
-            return back()->withErrors(['match' => 'Room pertandingan sudah penuh atau ditutup.']);
-        }
+        $error = DB::transaction(function () use ($sportMatch) {
+            $locked = SportMatch::lockForUpdate()->findOrFail($sportMatch->id);
 
-        $alreadyJoined = $sportMatch->participants()->where('user_id', Auth::id())->exists();
-        if ($alreadyJoined) {
-            return back()->withErrors(['match' => 'Kamu sudah terdaftar di room ini.']);
-        }
+            if ($locked->status !== 'open') {
+                return 'Room pertandingan sudah penuh atau ditutup.';
+            }
 
-        MatchParticipant::create([
-            'match_id' => $sportMatch->id,
-            'user_id' => Auth::id(),
-            'status' => 'approved',
-            'joined_at' => now(),
-        ]);
+            $alreadyJoined = $locked->participants()->where('user_id', Auth::id())->exists();
+            if ($alreadyJoined) {
+                return 'Kamu sudah terdaftar di room ini.';
+            }
 
-        $approvedCount = $sportMatch->participants()->where('status', 'approved')->count();
-        if ($approvedCount >= $sportMatch->max_players) {
-            $sportMatch->update(['status' => 'full']);
+            MatchParticipant::create([
+                'match_id' => $locked->id,
+                'user_id' => Auth::id(),
+                'status' => 'approved',
+                'joined_at' => now(),
+            ]);
+
+            $approvedCount = $locked->participants()->where('status', 'approved')->count();
+            if ($approvedCount >= $locked->max_players) {
+                $locked->update(['status' => 'full']);
+            }
+
+            return null;
+        });
+
+        if ($error) {
+            return back()->withErrors(['match' => $error]);
         }
 
         return back()->with('status', 'Berhasil bergabung ke room main bersama!');

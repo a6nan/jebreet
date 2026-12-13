@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\BookingConfirmedMail;
+use App\Mail\BookingInvoiceMail;
 use App\Models\AdminNotification;
 use App\Models\Booking;
 use App\Models\Court;
@@ -13,7 +15,11 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Throwable;
 
 class BookingController extends Controller
 {
@@ -96,6 +102,8 @@ class BookingController extends Controller
 
     public function store(Request $request, Venue $venue, MidtransService $midtrans)
     {
+        abort_unless($venue->is_active, 404);
+
         $data = $request->validate([
             'court_id' => ['required', 'exists:courts,id'],
             'booking_date' => ['required', 'date', 'after_or_equal:today'],
@@ -121,44 +129,28 @@ class BookingController extends Controller
             'confirm_switch_venue' => ['nullable', 'boolean'],
         ]);
 
-        $court = Court::where('venue_id', $venue->id)->findOrFail($data['court_id']);
+        $court = Court::where('venue_id', $venue->id)->where('is_active', true)->findOrFail($data['court_id']);
         $hours = collect($data['hours'])->map(fn ($h) => (int) $h)->sort()->values();
 
-        // Validasi slot berurutan & cek ulang bentrok jadwal
+        // Validasi slot berurutan, jam operasional, dan jam lewat
         for ($i = 1; $i < $hours->count(); $i++) {
             if ($hours[$i] !== $hours[$i - 1] + 1) {
                 return back()->withErrors(['hours' => 'Pilih jam main yang berurutan.'])->withInput();
             }
         }
 
+        $openHour = (int) substr($venue->open_time, 0, 2);
+        $closeHour = (int) substr($venue->close_time, 0, 2);
+        if ($hours->first() < $openHour || ($hours->last() + 1) > $closeHour) {
+            return back()->withErrors(['hours' => 'Jam main berada di luar jam operasional venue.'])->withInput();
+        }
+
+        if ($data['booking_date'] === now()->toDateString() && $hours->first() <= (int) now()->format('H')) {
+            return back()->withErrors(['hours' => 'Tidak dapat memesan jam yang sudah lewat untuk hari ini.'])->withInput();
+        }
+
         $startTime = sprintf('%02d:00:00', $hours->first());
         $endTime = sprintf('%02d:00:00', $hours->last() + 1);
-
-        $conflict = Booking::where('court_id', $court->id)
-            ->whereDate('booking_date', $data['booking_date'])
-            ->whereIn('booking_status', ['pending', 'confirmed'])
-            ->where(function ($q) use ($startTime, $endTime) {
-                $q->where('start_time', '<', $endTime)
-                    ->where('end_time', '>', $startTime);
-            })
-            ->exists();
-
-        $blockedHours = CourtBlock::where('court_id', $court->id)
-            ->whereDate('block_date', $data['booking_date'])
-            ->get()
-            ->flatMap(function ($block) {
-                $start = (int) substr($block->start_time, 0, 2);
-                $end = (int) substr($block->end_time, 0, 2);
-
-                return range($start, max($start, $end - 1));
-            })
-            ->toArray();
-
-        $unavailableHours = $hours->intersect($blockedHours);
-
-        if ($conflict || $unavailableHours->isNotEmpty()) {
-            return back()->withErrors(['hours' => 'Slot tidak tersedia (sudah dipesan atau diblokir). Silakan pilih slot lain.'])->withInput();
-        }
 
         // Jika ganti venue, batalkan order unpaid di venue lain
         if ($request->boolean('confirm_switch_venue')) {
@@ -208,10 +200,39 @@ class BookingController extends Controller
         $maxUsablePoints = (int) floor($maxPointsDiscount / 100);
 
         $booking = DB::transaction(function () use (
-            $court, $data, $startTime, $endTime, $duration,
+            $venue, $court, $data, $hours, $startTime, $endTime, $duration,
             $subtotal, $selectedAddons, $addonsTotal, $appliedVoucher, $discount,
             $rawUsePoints, $maxUsablePoints
         ) {
+            $lockedCourt = Court::lockForUpdate()
+                ->where('venue_id', $venue->id)
+                ->where('is_active', true)
+                ->findOrFail($court->id);
+
+            $conflict = Booking::where('court_id', $lockedCourt->id)
+                ->whereDate('booking_date', $data['booking_date'])
+                ->whereIn('booking_status', ['pending', 'confirmed'])
+                ->where(function ($q) use ($startTime, $endTime) {
+                    $q->where('start_time', '<', $endTime)
+                        ->where('end_time', '>', $startTime);
+                })
+                ->exists();
+
+            $blockedHours = CourtBlock::where('court_id', $lockedCourt->id)
+                ->whereDate('block_date', $data['booking_date'])
+                ->get()
+                ->flatMap(function ($block) {
+                    $start = (int) substr($block->start_time, 0, 2);
+                    $end = (int) substr($block->end_time, 0, 2);
+
+                    return range($start, max($start, $end - 1));
+                })
+                ->toArray();
+
+            if ($conflict || $hours->intersect($blockedHours)->isNotEmpty()) {
+                return null;
+            }
+
             $lockedUser = User::lockForUpdate()->findOrFail(Auth::id());
             $availablePoints = (int) ($lockedUser->points ?? 0);
 
@@ -236,7 +257,7 @@ class BookingController extends Controller
             return Booking::create([
                 'booking_code' => 'JBR-'.now()->format('Ymd').'-'.strtoupper(Str::random(5)),
                 'user_id' => $lockedUser->id,
-                'court_id' => $court->id,
+                'court_id' => $lockedCourt->id,
                 'customer_name' => $data['customer_mode'] === 'custom' ? $data['customer_name'] : $lockedUser->name,
                 'customer_phone' => $data['customer_mode'] === 'custom' ? $data['customer_phone'] : ($lockedUser->phone ?? '-'),
                 'customer_email' => $data['customer_mode'] === 'custom' ? $data['customer_email'] : $lockedUser->email,
@@ -263,6 +284,10 @@ class BookingController extends Controller
             ]);
         });
 
+        if (! $booking) {
+            return back()->withErrors(['hours' => 'Slot tidak tersedia (sudah dipesan atau diblokir). Silakan pilih slot lain.'])->withInput();
+        }
+
         AdminNotification::create([
             'title' => 'Pesanan Baru: '.$booking->booking_code,
             'message' => "{$booking->customer_name} memesan {$court->name} ({$venue->name}) untuk ".Carbon::parse($data['booking_date'])->format('d M Y').' '.substr($startTime, 0, 5).'-'.substr($endTime, 0, 5).'.',
@@ -278,13 +303,43 @@ class BookingController extends Controller
                 'payment_url' => $snap['redirect_url'] ?? null,
                 'midtrans_order_id' => $snap['order_id'] ?? $booking->booking_code,
             ]);
-
-            return redirect()->route('bookings.show', $booking)
-                ->with('status', 'Order berhasil dibuat! Silakan selesaikan pembayaran melalui Midtrans.');
         }
 
-        return redirect()->route('bookings.show', $booking)
-            ->with('status', 'Order berhasil dibuat. Klik tombol bayar untuk memuat ulang pembayaran Midtrans.');
+        $invoiceSent = false;
+        $invoiceFailed = false;
+
+        try {
+            if ($booking->customer_email) {
+                Mail::to($booking->customer_email)->send(new BookingInvoiceMail($booking));
+                $invoiceSent = true;
+            }
+        } catch (Throwable $e) {
+            $invoiceFailed = true;
+            Log::warning('Gagal mengirim BookingInvoiceMail', [
+                'booking_code' => $booking->booking_code,
+                'email' => $booking->customer_email,
+                'error' => $e->getMessage(),
+            ]);
+        }
+
+        $statusMessage = $snap['success']
+            ? 'Pesanan berhasil dibuat. Silakan selesaikan pembayaran.'
+            : 'Pesanan berhasil dibuat. Klik tombol bayar untuk melanjutkan pembayaran.';
+
+        if ($invoiceSent) {
+            $statusMessage .= " Invoice telah dikirim ke {$booking->customer_email}.";
+        }
+
+        $redirect = redirect()->route('bookings.show', $booking)->with('status', $statusMessage);
+
+        if ($invoiceFailed) {
+            $redirect->with(
+                'mail_warning',
+                "Email invoice ke {$booking->customer_email} belum berhasil dikirim. Kamu bisa klik Kirim Ulang Email di halaman ini."
+            );
+        }
+
+        return $redirect;
     }
 
     public function myBookings()
@@ -303,6 +358,45 @@ class BookingController extends Controller
         $booking->load(['court.venue', 'review']);
 
         return view('bookings.show', compact('booking'));
+    }
+
+    public function receipt(Booking $booking)
+    {
+        abort_if($booking->user_id !== Auth::id() && Auth::user()->role !== 'admin', 403);
+        $booking->load(['court.venue', 'user']);
+
+        return view('bookings.receipt', compact('booking'));
+    }
+
+    public function resendEmail(Booking $booking)
+    {
+        abort_if($booking->user_id !== Auth::id() && Auth::user()->role !== 'admin', 403);
+
+        if (! $booking->customer_email) {
+            return back()->withErrors(['mail' => 'Alamat email pemesan tidak tersedia pada booking ini.']);
+        }
+
+        $booking->loadMissing('court.venue');
+        $isPaid = in_array($booking->payment_status, ['paid', 'dp_paid'], true);
+        $label = $isPaid ? 'E-Receipt' : 'Invoice';
+
+        try {
+            Mail::to($booking->customer_email)->send(
+                $isPaid ? new BookingConfirmedMail($booking) : new BookingInvoiceMail($booking)
+            );
+        } catch (Throwable $e) {
+            Log::warning("Gagal mengirim ulang {$label}", [
+                'booking_code' => $booking->booking_code,
+                'email' => $booking->customer_email,
+                'error' => $e->getMessage(),
+            ]);
+
+            return back()->withErrors([
+                'mail' => "Gagal mengirim {$label} ke {$booking->customer_email}. Coba lagi beberapa saat lagi.",
+            ]);
+        }
+
+        return back()->with('status', "{$label} berhasil dikirim ulang ke {$booking->customer_email}.");
     }
 
     public function confirmPayment(Request $request, Booking $booking, MidtransService $midtrans)
@@ -331,7 +425,7 @@ class BookingController extends Controller
                     'midtrans_order_id' => $snap['order_id'] ?? $booking->booking_code,
                 ]);
 
-                return back()->with('status', 'Token pembayaran Midtrans siap! Klik tombol Bayar Sekarang.');
+                return back()->with('status', 'Halaman pembayaran siap. Klik Bayar Sekarang.');
             }
 
             return back()->withErrors(['payment' => $snap['message']]);
@@ -343,6 +437,8 @@ class BookingController extends Controller
             return back()->withErrors(['payment' => $statusResult['message']]);
         }
 
+        $previousPaymentStatus = $booking->payment_status;
+
         $midtrans->applyTransactionStatus(
             $booking,
             $statusResult['transaction_status'],
@@ -351,15 +447,27 @@ class BookingController extends Controller
         );
         $booking->refresh();
 
+        if (
+            $previousPaymentStatus !== $booking->payment_status
+            && in_array($booking->payment_status, ['paid', 'dp_paid'], true)
+            && $booking->customer_email
+        ) {
+            try {
+                Mail::to($booking->customer_email)->send(new BookingConfirmedMail($booking));
+            } catch (Throwable $e) {
+                Log::warning('Gagal mengirim BookingConfirmedMail: '.$e->getMessage());
+            }
+        }
+
         if ($booking->payment_status === 'paid' || ($booking->payment_status === 'dp_paid' && ! $isPelunasanPending)) {
-            return back()->with('status', 'Pembayaran berhasil diverifikasi Midtrans! E-Ticket siap digunakan.');
+            return back()->with('status', 'Pembayaran berhasil diverifikasi. E-Ticket kamu siap digunakan.');
         }
 
         if (in_array($booking->payment_status, ['expired', 'failed'], true)) {
-            return back()->withErrors(['payment' => 'Transaksi Midtrans kedaluwarsa atau gagal.']);
+            return back()->withErrors(['payment' => 'Pembayaran kedaluwarsa atau gagal.']);
         }
 
-        return back()->with('status', 'Pembayaran masih berstatus pending di Midtrans. Silakan selesaikan pembayaran.');
+        return back()->with('status', 'Pembayaran masih menunggu penyelesaian. Silakan selesaikan pembayaranmu.');
     }
 
     public function payRemaining(Booking $booking, MidtransService $midtrans)
@@ -384,7 +492,7 @@ class BookingController extends Controller
                 'midtrans_order_id' => $snap['order_id'] ?? ($booking->booking_code.'-PELUNASAN'),
             ]);
 
-            return back()->with('status', 'Token pelunasan sisa DP 50% siap! Klik Bayar Sekarang untuk melunasi via Midtrans.');
+            return back()->with('status', 'Tagihan pelunasan siap. Klik Bayar Pelunasan untuk melanjutkan.');
         }
 
         return back()->withErrors(['payment' => $snap['message']]);
@@ -393,6 +501,10 @@ class BookingController extends Controller
     public function reschedule(Request $request, Booking $booking)
     {
         abort_if($booking->user_id !== Auth::id(), 403);
+
+        if (! in_array($booking->booking_status, ['pending', 'confirmed'], true)) {
+            return back()->withErrors(['reschedule' => 'Booking yang sudah selesai atau dibatalkan tidak dapat di-reschedule.']);
+        }
 
         $venue = $booking->court->venue;
         $scheduleStart = Carbon::parse($booking->booking_date->toDateString().' '.$booking->start_time);
@@ -423,35 +535,58 @@ class BookingController extends Controller
             return back()->withErrors(['reschedule' => 'Tidak dapat memilih jam yang sudah lewat untuk hari ini.']);
         }
 
+        $newSubtotal = 0;
+        for ($h = $newStartHour; $h < $newEndHour; $h++) {
+            $newSubtotal += $booking->court->priceForDateAndHour($data['new_date'], $h);
+        }
+        if ($newSubtotal > (float) $booking->subtotal_price) {
+            return back()->withErrors(['reschedule' => 'Tidak dapat reschedule ke slot dengan tarif lebih tinggi dari pesanan awal.']);
+        }
+
         $newStart = sprintf('%02d:00:00', $newStartHour);
         $newEnd = sprintf('%02d:00:00', $newEndHour);
 
-        $conflict = Booking::where('court_id', $booking->court_id)
-            ->where('id', '!=', $booking->id)
-            ->whereDate('booking_date', $data['new_date'])
-            ->whereIn('booking_status', ['pending', 'confirmed'])
-            ->where(function ($q) use ($newStart, $newEnd) {
-                $q->where('start_time', '<', $newEnd)->where('end_time', '>', $newStart);
-            })
-            ->exists();
+        $updated = DB::transaction(function () use ($booking, $data, $newStart, $newEnd) {
+            Court::lockForUpdate()->findOrFail($booking->court_id);
+            $locked = Booking::lockForUpdate()->findOrFail($booking->id);
 
-        $blockedConflict = CourtBlock::where('court_id', $booking->court_id)
-            ->whereDate('block_date', $data['new_date'])
-            ->where(function ($q) use ($newStart, $newEnd) {
-                $q->where('start_time', '<', $newEnd)->where('end_time', '>', $newStart);
-            })
-            ->exists();
+            if (! in_array($locked->booking_status, ['pending', 'confirmed'], true) || $locked->reschedule_count >= 1) {
+                return false;
+            }
 
-        if ($conflict || $blockedConflict) {
+            $conflict = Booking::where('court_id', $locked->court_id)
+                ->where('id', '!=', $locked->id)
+                ->whereDate('booking_date', $data['new_date'])
+                ->whereIn('booking_status', ['pending', 'confirmed'])
+                ->where(function ($q) use ($newStart, $newEnd) {
+                    $q->where('start_time', '<', $newEnd)->where('end_time', '>', $newStart);
+                })
+                ->exists();
+
+            $blockedConflict = CourtBlock::where('court_id', $locked->court_id)
+                ->whereDate('block_date', $data['new_date'])
+                ->where(function ($q) use ($newStart, $newEnd) {
+                    $q->where('start_time', '<', $newEnd)->where('end_time', '>', $newStart);
+                })
+                ->exists();
+
+            if ($conflict || $blockedConflict) {
+                return false;
+            }
+
+            $locked->update([
+                'booking_date' => $data['new_date'],
+                'start_time' => $newStart,
+                'end_time' => $newEnd,
+                'reschedule_count' => $locked->reschedule_count + 1,
+            ]);
+
+            return true;
+        });
+
+        if (! $updated) {
             return back()->withErrors(['reschedule' => 'Jadwal pengganti tidak tersedia.']);
         }
-
-        $booking->update([
-            'booking_date' => $data['new_date'],
-            'start_time' => $newStart,
-            'end_time' => $newEnd,
-            'reschedule_count' => $booking->reschedule_count + 1,
-        ]);
 
         return back()->with('status', 'Jadwal booking berhasil di-reschedule.');
     }
@@ -459,6 +594,10 @@ class BookingController extends Controller
     public function cancel(Booking $booking)
     {
         abort_if($booking->user_id !== Auth::id(), 403);
+
+        if (! in_array($booking->booking_status, ['pending', 'confirmed'], true)) {
+            return back()->withErrors(['cancel' => 'Booking dengan status ini tidak dapat dibatalkan.']);
+        }
 
         $venue = $booking->court->venue;
         if (! $venue->allow_cancellation && in_array($booking->payment_status, ['paid', 'dp_paid'])) {
@@ -470,5 +609,81 @@ class BookingController extends Controller
         ]);
 
         return back()->with('status', 'Booking berhasil dibatalkan.');
+    }
+
+    public function requestRefund(Request $request, Booking $booking)
+    {
+        abort_if($booking->user_id !== Auth::id(), 403);
+
+        if (! in_array($booking->payment_status, ['paid', 'dp_paid'], true) || (float) $booking->paid_amount <= 0) {
+            return back()->withErrors(['refund' => 'Hanya booking yang sudah dibayar yang dapat mengajukan refund.']);
+        }
+
+        if ($booking->booking_status === 'completed') {
+            return back()->withErrors(['refund' => 'Booking yang sudah selesai tidak dapat diajukan refund.']);
+        }
+
+        $booking->loadMissing('court.venue');
+        if (! $booking->court->venue->allow_cancellation) {
+            return back()->withErrors(['refund' => 'Sesuai kebijakan venue ini, pesanan yang sudah dibayar tidak dapat di-refund.']);
+        }
+
+        if (in_array($booking->refund_status, ['requested', 'completed'], true)) {
+            return back()->withErrors(['refund' => 'Pengajuan refund untuk booking ini sudah diproses.']);
+        }
+
+        $data = $request->validate([
+            'refund_bank_name' => ['required', 'string', 'max:60'],
+            'refund_account_number' => ['required', 'string', 'max:50'],
+            'refund_account_holder' => ['required', 'string', 'max:100'],
+            'refund_reason' => ['required', 'string', 'max:500'],
+        ]);
+
+        $submitted = DB::transaction(function () use ($booking, $data) {
+            $locked = Booking::lockForUpdate()->findOrFail($booking->id);
+
+            if (
+                $locked->booking_status === 'completed'
+                || in_array($locked->refund_status, ['requested', 'completed'], true)
+            ) {
+                return false;
+            }
+
+            $locked->update([
+                'booking_status' => 'cancelled',
+                'refund_status' => 'requested',
+                'refund_amount' => $locked->paid_amount,
+                'refund_bank_name' => trim($data['refund_bank_name']),
+                'refund_account_number' => trim($data['refund_account_number']),
+                'refund_account_holder' => trim($data['refund_account_holder']),
+                'refund_reason' => trim($data['refund_reason']),
+                'refund_admin_note' => null,
+                'refund_requested_at' => now(),
+                'refund_processed_at' => null,
+            ]);
+
+            return true;
+        });
+
+        if (! $submitted) {
+            return back()->withErrors(['refund' => 'Pengajuan refund untuk booking ini sudah diproses.']);
+        }
+
+        AdminNotification::create([
+            'title' => 'Pengajuan Refund: '.$booking->booking_code,
+            'message' => "{$booking->customer_name} mengajukan refund Rp ".number_format($booking->paid_amount, 0, ',', '.')." ke {$data['refund_bank_name']} ({$data['refund_account_number']}).",
+            'link' => route('admin.bookings.index', ['filter' => 'refund']),
+            'is_read' => false,
+        ]);
+
+        return back()->with('status', 'Booking dibatalkan dan pengajuan refund sudah masuk. Admin akan memproses transfer ke rekening kamu.');
+    }
+
+    public function refundProof(Booking $booking)
+    {
+        abort_if($booking->user_id !== Auth::id() && Auth::user()->role !== 'admin', 403);
+        abort_unless($booking->refund_proof && Storage::disk('local')->exists($booking->refund_proof), 404);
+
+        return Storage::disk('local')->response($booking->refund_proof);
     }
 }

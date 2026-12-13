@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Laravel\Socialite\Facades\Socialite;
 use Throwable;
@@ -14,7 +15,7 @@ class GoogleAuthController extends Controller
         return Socialite::driver('google')->redirect();
     }
 
-    public function callback()
+    public function callback(Request $request)
     {
         try {
             $googleUser = Socialite::driver('google')->user();
@@ -52,6 +53,7 @@ class GoogleAuthController extends Controller
         }
 
         Auth::login($user, true);
+        $request->session()->regenerate();
 
         if ($user->role === 'admin') {
             return redirect()->intended('/admin/dashboard');

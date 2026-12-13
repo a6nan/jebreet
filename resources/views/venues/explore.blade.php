@@ -3,7 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Eksplorasi &amp; Pencarian Venue - JEBREET!</title>
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}?v=2">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}?v=2">
+    <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}?v=2">
+    <title>Cari Venue Olahraga - JEBREET!</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -26,10 +29,10 @@
             </a>
 
             <h1 class="mt-[16px] md:mt-[19px] font-['Poppins',sans-serif] font-bold text-[24px] sm:text-[32px] md:text-[40px] leading-[1.35] text-[#073f36]">
-                Eksplorasi &amp; Pencarian Venue
+                Cari Venue Olahraga
             </h1>
             <p class="mt-[6px] font-normal text-[14px] md:text-[16px] leading-[1.5] text-[#586a60]">
-                Temukan lapangan untuk olahraga favoritmu. Pilih venue, cek jadwal, lalu mulai main.
+                Pilih lapangan, cek jadwal kosong, lalu langsung booking.
             </p>
         </div>
 
@@ -103,7 +106,7 @@
                     <div class="sm:col-span-2 lg:col-span-2">
                         <button
                             type="submit"
-                            class="w-full h-[54px] bg-[#073f36] hover:bg-[#052e27] transition-colors rounded-[12px] flex items-center justify-center gap-[10px] text-white font-semibold text-[16px] cursor-pointer"
+                            class="jb-press w-full h-[54px] bg-[#073f36] hover:bg-[#052e27] transition-colors rounded-[12px] flex items-center justify-center gap-[10px] text-white font-semibold text-[16px] cursor-pointer"
                         >
                             <img src="{{ asset('assets/figma/explore/00d83.svg') }}" alt="" class="w-[24px] h-[24px]">
                             <span>Filter</span>
@@ -147,16 +150,16 @@
                 </span>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[20px] md:gap-[24px]">
+            <div data-reveal-stagger class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[20px] md:gap-[24px]">
                 @forelse($venues as $venue)
-                    <article class="bg-[#faf9f4] border border-[#dce4db] rounded-[20px] overflow-hidden flex flex-col justify-between">
+                    <article data-reveal class="jb-card bg-[#faf9f4] border border-[#dce4db] rounded-[20px] overflow-hidden flex flex-col justify-between">
                         <div>
                             {{-- Venue Photo --}}
                             <div class="h-[192px] w-full overflow-hidden">
                                 <img
                                     src="{{ $venue->image_url }}"
                                     alt="{{ $venue->name }}"
-                                    class="w-full h-full object-cover"
+                                    class="jb-card-img w-full h-full object-cover"
                                 >
                             </div>
 
@@ -210,28 +213,26 @@
 
                             <a
                                 href="{{ route('venues.show', $venue) }}"
-                                class="mt-[18px] w-full h-[42px] bg-[#073f36] hover:bg-[#052e27] transition-colors rounded-[11px] flex items-center justify-center font-semibold text-[14px] text-white"
+                                class="jb-press mt-[18px] w-full h-[42px] bg-[#073f36] hover:bg-[#052e27] transition-colors rounded-[11px] flex items-center justify-center font-semibold text-[14px] text-white"
                             >
-                                Detail &amp; Cek Ketersediaan
+                                Lihat Jadwal
                             </a>
                         </div>
                     </article>
                 @empty
                     <div class="md:col-span-2 lg:col-span-3 bg-white border border-[#dce4db] rounded-[20px] p-10 text-center">
                         <p class="font-['Poppins',sans-serif] font-bold text-[18px] text-[#073f36]">Venue tidak ditemukan.</p>
-                        <p class="mt-1 text-[14px] text-[#586a60]">Coba ubah kata kunci atau reset filter pencarian Anda.</p>
+                        <p class="mt-1 text-[14px] text-[#586a60]">Coba ubah kata kunci atau reset filter pencarianmu.</p>
                         <a href="{{ route('venues.explore') }}" class="mt-4 inline-flex items-center justify-center px-5 py-2.5 rounded-[11px] bg-[#073f36] text-white font-semibold text-[13px] hover:bg-[#052e27] transition-colors">
                             Reset Filter
                         </a>
                     </div>
                 @endforelse
             </div>
-
-            <p class="mt-[28px] text-center text-[13px] text-[#586a60]">
-                Menampilkan {{ $venues->count() }} dari {{ $venues->count() }} venue
-            </p>
         </section>
     </main>
+
+    {{-- 6. FOOTER (#104f43) --}}
     @include('partials.public-footer')
 </body>
 </html>

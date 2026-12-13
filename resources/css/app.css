@@ -1,3 +1,4 @@
+@import url('https://fonts.bunny.net/css?family=instrument-sans:400,500,600|poppins:400,500,600,700|inter:400,500,600,700&display=swap');
 @import 'tailwindcss';
 
 @source '../views/**/*.blade.php';
@@ -9,4 +10,137 @@
         'Segoe UI Symbol', 'Noto Color Emoji';
     --font-poppins: 'Poppins', ui-sans-serif, system-ui, sans-serif;
     --font-inter: 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+@view-transition {
+    navigation: auto;
+}
+
+:root {
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+@keyframes jb-hero-in {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes jb-popover-in {
+    from {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes jb-drawer-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.jb-hero-enter {
+    animation: jb-hero-in 480ms var(--ease-out-expo) both;
+}
+
+.jb-hero-enter-delay {
+    animation: jb-hero-in 500ms var(--ease-out-expo) 70ms both;
+}
+
+.jb-popover-enter {
+    transform-origin: top right;
+    animation: jb-popover-in 180ms var(--ease-out-expo) both;
+}
+
+.jb-drawer-enter {
+    transform-origin: bottom right;
+    animation: jb-drawer-in 200ms var(--ease-out-expo) both;
+}
+
+html.js-motion [data-reveal] {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 440ms var(--ease-out-expo), transform 440ms var(--ease-out-expo);
+    will-change: opacity, transform;
+}
+
+html.js-motion [data-reveal].is-revealed {
+    opacity: 1;
+    transform: translateY(0);
+    will-change: auto;
+}
+
+.jb-card {
+    transition: transform 240ms var(--ease-out-expo), box-shadow 240ms var(--ease-out-expo), border-color 200ms ease, background-color 200ms ease;
+}
+
+.jb-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px -12px rgba(7, 63, 54, 0.18);
+}
+
+.jb-card .jb-card-img {
+    transition: transform 420ms var(--ease-out-expo);
+}
+
+.jb-card:hover .jb-card-img {
+    transform: scale(1.035);
+}
+
+.jb-press {
+    transition: transform 140ms var(--ease-out-quart), background-color 180ms ease, border-color 180ms ease, color 180ms ease, opacity 180ms ease;
+}
+
+.jb-press:active {
+    transform: scale(0.98);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid #177b6d;
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    @view-transition {
+        navigation: none;
+    }
+
+    .jb-hero-enter,
+    .jb-hero-enter-delay,
+    .jb-popover-enter,
+    .jb-drawer-enter {
+        animation: none !important;
+    }
+
+    html.js-motion [data-reveal] {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
+
+    .jb-card,
+    .jb-card .jb-card-img,
+    .jb-press {
+        transition: none !important;
+        transform: none !important;
+    }
 }

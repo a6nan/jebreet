@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}?v=2">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}?v=2">
+    <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}?v=2">
     <title>Kelola Kategori Olahraga - Admin</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -26,7 +29,7 @@
                         Kelola Kategori Olahraga
                     </h1>
                     <p class="mt-1 text-[13px] sm:text-[14px] text-[#586a60]">
-                        Tambah, perbarui, dan atur daftar cabang olahraga yang tersedia di JEBREET!.
+                        Atur daftar cabang olahraga yang tersedia di Jebreet.
                     </p>
                 </div>
 
@@ -53,17 +56,17 @@
                         @csrf
                         <div class="lg:col-span-3">
                             <label class="block font-semibold text-[12px] text-[#073f36] mb-1">Nama Kategori</label>
-                            <input type="text" name="name" placeholder="Nama Kategori (misal: Futsal)" value="{{ old('name') }}" required class="w-full h-[42px] px-3 bg-white border border-[#dce4db] focus:border-[#073f36] rounded-[10px] text-[13px] focus:outline-none">
+                            <input type="text" name="name" placeholder="Contoh: Futsal" value="{{ old('name') }}" required class="w-full h-[42px] px-3 bg-white border border-[#dce4db] focus:border-[#073f36] rounded-[10px] text-[13px] focus:outline-none">
                         </div>
 
                         <div class="lg:col-span-3">
                             <label class="block font-semibold text-[12px] text-[#073f36] mb-1">Slug (Opsional)</label>
-                            <input type="text" name="slug" placeholder="Slug opsional (misal: futsal)" value="{{ old('slug') }}" class="w-full h-[42px] px-3 bg-white border border-[#dce4db] focus:border-[#073f36] rounded-[10px] text-[13px] focus:outline-none">
+                            <input type="text" name="slug" placeholder="Otomatis jika kosong" value="{{ old('slug') }}" class="w-full h-[42px] px-3 bg-white border border-[#dce4db] focus:border-[#073f36] rounded-[10px] text-[13px] focus:outline-none">
                         </div>
 
                         <div class="lg:col-span-2">
-                            <label class="block font-semibold text-[12px] text-[#073f36] mb-1">Icon</label>
-                            <input type="text" name="icon" placeholder="Icon (emoji/class)" value="{{ old('icon') }}" class="w-full h-[42px] px-3 bg-white border border-[#dce4db] focus:border-[#073f36] rounded-[10px] text-[13px] focus:outline-none">
+                            <label class="block font-semibold text-[12px] text-[#073f36] mb-1">Ikon</label>
+                            <input type="text" name="icon" placeholder="Ikon (opsional)" value="{{ old('icon') }}" class="w-full h-[42px] px-3 bg-white border border-[#dce4db] focus:border-[#073f36] rounded-[10px] text-[13px] focus:outline-none">
                         </div>
 
                         <div class="lg:col-span-2 flex items-center h-[42px]">

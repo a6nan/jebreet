@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}?v=2">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}?v=2">
+    <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}?v=2">
     <title>Main Bersama (Mabar) - JEBREET!</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
@@ -97,7 +100,7 @@
                     <div class="sm:col-span-2 lg:col-span-2">
                         <button
                             type="submit"
-                            class="w-full h-[54px] bg-[#073f36] hover:bg-[#052e27] transition-colors rounded-[12px] flex items-center justify-center gap-[10px] text-white font-semibold text-[15px] cursor-pointer"
+                            class="jb-press w-full h-[54px] bg-[#073f36] hover:bg-[#052e27] transition-colors rounded-[12px] flex items-center justify-center gap-[10px] text-white font-semibold text-[15px] cursor-pointer"
                         >
                             <img src="{{ asset('assets/figma/explore/00d83.svg') }}" alt="" class="w-[22px] h-[22px]">
                             <span>Filter Room</span>
@@ -150,7 +153,7 @@
                 </span>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[20px] md:gap-[24px]">
+            <div data-reveal-stagger class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[20px] md:gap-[24px]">
                 @forelse($matches as $m)
                     @php
                         $approvedCount = $m->participants->where('status', 'approved')->count();
@@ -158,9 +161,17 @@
                         $venueName = $m->venue->name ?? $m->booking?->court?->venue?->name ?? '-';
                         $isParticipant = auth()->check() && $m->participants->contains('user_id', auth()->id());
                         $isCreator = auth()->check() && $m->creator_id === auth()->id();
+                        $matchStatusLabel = $m->status === 'open' ? 'Terbuka' : 'Penuh';
+                        $skillLabel = match($m->skill_level) {
+                            'all' => 'Semua Level',
+                            'beginner' => 'Pemula',
+                            'intermediate' => 'Menengah',
+                            'competitive' => 'Kompetitif',
+                            default => ucfirst($m->skill_level),
+                        };
                     @endphp
 
-                    <article class="bg-[#faf9f4] border border-[#dce4db] rounded-[20px] p-[20px] flex flex-col justify-between">
+                    <article data-reveal class="jb-card bg-[#faf9f4] border border-[#dce4db] rounded-[20px] p-[20px] flex flex-col justify-between">
                         <div>
                             {{-- Top Badges --}}
                             <div class="flex items-center justify-between gap-2">
@@ -173,8 +184,8 @@
                                     </span>
                                 </div>
 
-                                <span class="text-[11px] font-semibold px-[10px] py-[3px] rounded-[12px] uppercase {{ $m->status === 'open' ? 'bg-[#073f36] text-white' : 'bg-[#e8ede2] text-[#8b6500]' }}">
-                                    {{ $m->status }}
+                                <span class="text-[11px] font-semibold px-[10px] py-[3px] rounded-[12px] {{ $m->status === 'open' ? 'bg-[#073f36] text-white' : 'bg-[#e8ede2] text-[#8b6500]' }}">
+                                    {{ $matchStatusLabel }}
                                 </span>
                             </div>
 
@@ -199,7 +210,7 @@
 
                                 <div class="flex items-center justify-between text-[12px] pt-1">
                                     <span>Host: <strong class="text-[#073f36] font-semibold">{{ $m->creator->name }}</strong></span>
-                                    <span>Level: <strong class="text-[#073f36] font-semibold">{{ ucfirst($m->skill_level) }}</strong></span>
+                                    <span>Level: <strong class="text-[#073f36] font-semibold">{{ $skillLabel }}</strong></span>
                                 </div>
                             </div>
 
@@ -274,13 +285,13 @@
                 @empty
                     <div class="md:col-span-2 lg:col-span-3 bg-white border border-[#dce4db] rounded-[20px] p-10 text-center">
                         <p class="font-['Poppins',sans-serif] font-bold text-[18px] text-[#073f36]">
-                            Belum ada room main bersama yang tersedia.
+                            Belum ada room main bersama.
                         </p>
                         <p class="mt-1 text-[14px] text-[#586a60]">
                             @auth
-                                Gunakan form di bawah untuk membuat room open play atau sparring pertamamu!
+                                Buat room baru di bawah untuk ajak pemain lain.
                             @else
-                                Masuk ke akunmu untuk membuat room main bersama baru.
+                                Masuk untuk membuat room main bersama.
                             @endauth
                         </p>
                     </div>
@@ -314,7 +325,7 @@
                                     type="text"
                                     name="title"
                                     value="{{ old('title') }}"
-                                    placeholder="Judul mabar (misal: Mabar Futsal Santai)"
+                                    placeholder="Contoh: Mabar Futsal Jumat Malam"
                                     required
                                     class="w-full h-[48px] px-[14px] bg-white border border-[#dce4db] focus:border-[#073f36] rounded-[12px] text-[14px] text-[#073f36] placeholder:text-[#586a60] focus:outline-none"
                                 >
@@ -351,9 +362,9 @@
                                 <div class="relative">
                                     <select name="skill_level" class="w-full appearance-none h-[48px] pl-[14px] pr-[36px] bg-white border border-[#dce4db] focus:border-[#073f36] rounded-[12px] text-[14px] text-[#073f36] focus:outline-none cursor-pointer">
                                         <option value="all" @selected(old('skill_level')==='all')>Semua Level</option>
-                                        <option value="beginner" @selected(old('skill_level')==='beginner')>Beginner</option>
-                                        <option value="intermediate" @selected(old('skill_level')==='intermediate')>Intermediate</option>
-                                        <option value="competitive" @selected(old('skill_level')==='competitive')>Competitive</option>
+                                        <option value="beginner" @selected(old('skill_level')==='beginner')>Pemula</option>
+                                        <option value="intermediate" @selected(old('skill_level')==='intermediate')>Menengah</option>
+                                        <option value="competitive" @selected(old('skill_level')==='competitive')>Kompetitif</option>
                                     </select>
                                     <img src="{{ asset('assets/figma/explore/94bcb.svg') }}" alt="" class="pointer-events-none absolute right-[10px] top-1/2 -translate-y-1/2 w-[20px] h-[20px]">
                                 </div>
@@ -367,7 +378,7 @@
                                 </label>
                                 <div class="relative">
                                     <select name="booking_id" class="w-full appearance-none h-[46px] pl-[14px] pr-[38px] bg-white border border-[#dce4db] focus:border-[#073f36] rounded-[12px] text-[14px] text-[#073f36] focus:outline-none cursor-pointer">
-                                        <option value="">-- Atau isi venue &amp; jadwal manual di bawah --</option>
+                                        <option value="">Pilih venue &amp; jadwal manual</option>
                                         @foreach($myConfirmedBookings as $b)
                                             <option value="{{ $b->id }}" @selected(old('booking_id')==$b->id)>
                                                 {{ $b->booking_code }} - {{ $b->court->venue->name }} ({{ $b->booking_date->format('d/m') }} {{ substr($b->start_time,0,5) }})
@@ -468,7 +479,7 @@
                                     type="text"
                                     name="description"
                                     value="{{ old('description') }}"
-                                    placeholder="Misal: Bawa sepatu futsal, patungan di tempat"
+                                    placeholder="Catatan untuk peserta (opsional)"
                                     class="w-full h-[48px] px-[14px] bg-white border border-[#dce4db] focus:border-[#073f36] rounded-[12px] text-[14px] text-[#073f36] placeholder:text-[#586a60] focus:outline-none"
                                 >
                             </div>
@@ -479,7 +490,7 @@
                                     type="submit"
                                     class="w-full h-[48px] bg-[#073f36] hover:bg-[#052e27] transition-colors rounded-[12px] font-semibold text-[14px] text-white cursor-pointer"
                                 >
-                                    Publikasikan Room
+                                    Buat Room
                                 </button>
                             </div>
                         </div>
@@ -488,6 +499,8 @@
             </section>
         @endauth
     </main>
+
+    {{-- 6. FOOTER (#104f43) --}}
     @include('partials.public-footer')
 </body>
 </html>

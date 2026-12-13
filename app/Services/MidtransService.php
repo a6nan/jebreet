@@ -135,6 +135,10 @@ class MidtransService
             $locked = Booking::lockForUpdate()->findOrFail($booking->id);
             $previousStatus = $locked->payment_status;
 
+            if ($previousStatus === 'paid') {
+                return;
+            }
+
             if ($transactionStatus === 'capture') {
                 if ($fraudStatus === 'accept') {
                     $this->markAsPaid($locked, $isPelunasan, $orderId);
@@ -186,6 +190,10 @@ class MidtransService
     public function verifySignature(string $orderId, string $statusCode, string $grossAmount, string $signatureKey): bool
     {
         $signingKey = (string) (config('services.midtrans.signature_key') ?: config('services.midtrans.server_key'));
+        if ($signingKey === '' || $signatureKey === '') {
+            return false;
+        }
+
         $expected = hash('sha512', $orderId.$statusCode.$grossAmount.$signingKey);
 
         return hash_equals($expected, $signatureKey);

@@ -199,10 +199,15 @@ class JebreetAppTest extends TestCase
             ])
             ->assertSessionHasErrors('reschedule');
 
-        // Valid hours (10..12 within 08..22)
+        // Valid hours (10..12 within 08..22) on a weekday so rate <= initial weekday rate
+        $weekday = now()->addDays(4);
+        while ($weekday->isWeekend()) {
+            $weekday->addDay();
+        }
+
         $this->actingAs($user)
             ->post(route('bookings.reschedule', $booking), [
-                'new_date' => now()->addDays(4)->toDateString(),
+                'new_date' => $weekday->toDateString(),
                 'new_start_hour' => 10,
             ])
             ->assertSessionHasNoErrors();

@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}?v=2">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}?v=2">
+    <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}?v=2">
     <title>Profil Akun - JEBREET!</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -131,7 +134,7 @@
                         Informasi Akun
                     </h2>
                     <p class="text-[12px] md:text-[13px] text-[#586a60] mt-0.5">
-                        Perbarui data diri atau ubah kata sandi akunmu kapan saja.
+                        Perbarui data diri atau ganti password akunmu.
                     </p>
                 </div>
 
@@ -175,10 +178,10 @@
 
                     <div class="pt-[12px] border-t border-[#dce4db]">
                         <p class="font-['Poppins',sans-serif] font-semibold text-[14px] text-[#073f36]">
-                            Ubah Kata Sandi (Opsional)
+                            Ubah Password (Opsional)
                         </p>
                         <p class="text-[12px] text-[#586a60] mb-[12px]">
-                            Kosongkan jika tidak ingin mengganti kata sandi.
+                            Kosongkan jika tidak ingin mengganti password.
                         </p>
 
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-[12px]">
@@ -221,6 +224,8 @@
             </div>
         </section>
     </main>
+
+    {{-- 5. FOOTER (#104f43) --}}
     @include('partials.public-footer')
 
 </body>

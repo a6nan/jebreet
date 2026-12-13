@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}?v=2">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}?v=2">
+    <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}?v=2">
     <title>Booking {{ $venue->name }} - JEBREET!</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -23,13 +26,13 @@
         {{-- 2. HEADER --}}
         <section class="bg-[#073f36] rounded-[22px] p-[22px] md:p-[30px] text-[#f7f6f0] shadow-[0px_8px_24px_0px_rgba(7,63,54,0.14)]">
             <span class="inline-flex items-center px-[10px] py-[3px] rounded-full bg-[#dbe6b7] text-[#073f36] font-['Poppins',sans-serif] font-bold text-[11px]">
-                CEK KETERSEDIAAN &amp; CHECKOUT
+                RESERVASI LAPANGAN
             </span>
             <h1 class="mt-[8px] font-['Poppins',sans-serif] font-bold text-[22px] md:text-[30px] leading-[1.2] text-white">
                 Reservasi: {{ $venue->name }}
             </h1>
             <p class="mt-[4px] text-[13px] md:text-[14px] text-[#cbdbcb]">
-                Pilih tanggal, lapangan, slot jam yang tersedia, add-ons, dan metode pembayaran.
+                Pilih tanggal, lapangan, jam main, dan metode pembayaran.
             </p>
         </section>
 
@@ -66,7 +69,7 @@
                     >
                         @foreach($venue->courts as $c)
                             <option value="{{ $c->id }}" @selected($selectedCourt?->id === $c->id)>
-                                {{ $c->name }} (Rp {{ number_format($c->priceForDate($selectedDate)) }}/jam)
+                                {{ $c->name }} (Rp {{ number_format($c->priceForDate($selectedDate), 0, ',', '.') }}/jam)
                             </option>
                         @endforeach
                     </select>
@@ -139,7 +142,7 @@
                                         @endif
                                     </div>
                                     <p class="mt-[4px] text-[12px] opacity-85">
-                                        Rp {{ number_format($s['price']) }}
+                                        Rp {{ number_format($s['price'], 0, ',', '.') }}
                                     </p>
                                 </div>
                             </label>
@@ -156,30 +159,33 @@
                             </h2>
                             <div class="mt-[14px] space-y-[10px] text-[13px]">
                                 <label class="flex items-center gap-[8px] cursor-pointer font-medium">
-                                    <input type="radio" name="customer_mode" value="account" checked class="accent-[#073f36]">
-                                    <span>Sesuai data akun ({{ auth()->user()->name }})</span>
+                                    <input type="radio" name="customer_mode" value="account" @checked(old('customer_mode', 'account') === 'account') class="accent-[#073f36]">
+                                    <span>Sesuai data akun ({{ auth()->user()->name }} - {{ auth()->user()->email }})</span>
                                 </label>
                                 <label class="flex items-center gap-[8px] cursor-pointer font-medium">
-                                    <input type="radio" name="customer_mode" value="custom" class="accent-[#073f36]">
-                                    <span>Isi data berbeda (baru):</span>
+                                    <input type="radio" name="customer_mode" value="custom" @checked(old('customer_mode') === 'custom') class="accent-[#073f36]">
+                                    <span>Gunakan data pemesan lain</span>
                                 </label>
 
-                                <div class="pt-[6px] space-y-[10px]">
+                                <div id="custom-customer-fields" class="pt-[6px] space-y-[10px] {{ old('customer_mode') === 'custom' ? '' : 'hidden' }}">
                                     <input
                                         type="text"
                                         name="customer_name"
+                                        value="{{ old('customer_name') }}"
                                         placeholder="Nama pemesan"
                                         class="w-full h-[44px] px-[14px] bg-white border border-[#dce4db] focus:border-[#073f36] rounded-[12px] text-[13px] focus:outline-none"
                                     >
                                     <input
                                         type="text"
                                         name="customer_phone"
+                                        value="{{ old('customer_phone') }}"
                                         placeholder="No. HP / WA"
                                         class="w-full h-[44px] px-[14px] bg-white border border-[#dce4db] focus:border-[#073f36] rounded-[12px] text-[13px] focus:outline-none"
                                     >
                                     <input
                                         type="email"
                                         name="customer_email"
+                                        value="{{ old('customer_email') }}"
                                         placeholder="Email"
                                         class="w-full h-[44px] px-[14px] bg-white border border-[#dce4db] focus:border-[#073f36] rounded-[12px] text-[13px] focus:outline-none"
                                     >
@@ -198,7 +204,7 @@
                                             <input type="checkbox" name="addons[]" value="{{ $code }}" @checked(in_array($code, old('addons', []))) class="accent-[#073f36]">
                                             <span>{{ $addon['label'] }}</span>
                                         </span>
-                                        <span class="text-[12px] font-semibold text-[#177b6d]">+Rp {{ number_format($addon['price']) }}</span>
+                                        <span class="text-[12px] font-semibold text-[#177b6d]">+Rp {{ number_format($addon['price'], 0, ',', '.') }}</span>
                                     </label>
                                 @endforeach
                             </div>
@@ -214,9 +220,9 @@
 
                             <div class="rounded-[14px] bg-[#e8ede2] border border-[#dce4db] p-[14px] text-[13px]">
                                 <p class="text-[#073f36]">
-                                    <strong>Badge Anda:</strong> {{ auth()->user()->badge }}
+                                    <strong>Badge Kamu:</strong> {{ auth()->user()->badge }}
                                     <span class="mx-1.5">|</span>
-                                    <strong>Saldo Jebreet Points:</strong> {{ number_format(auth()->user()->points ?? 0) }} poin
+                                    <strong>Saldo Jebreet Points:</strong> {{ number_format(auth()->user()->points ?? 0, 0, ',', '.') }} poin
                                 </p>
                                 <p class="mt-0.5 text-[11px] text-[#4b7062]">
                                     1 poin = Rp 100, maks potongan 50% dari subtotal setelah voucher.
@@ -224,7 +230,7 @@
                                 @if((auth()->user()->points ?? 0) > 0)
                                     <label class="mt-[10px] inline-flex items-center gap-[8px] font-semibold text-[#073f36] cursor-pointer">
                                         <input type="checkbox" name="use_points" value="1" @checked(old('use_points')) class="accent-[#073f36]">
-                                        <span>Tukarkan Jebreet Points saya untuk potongan harga</span>
+                                        <span>Tukarkan Jebreet Points untuk potongan harga</span>
                                     </label>
                                 @else
                                     <p class="mt-[6px] text-[12px] text-[#4b7062]">
@@ -235,23 +241,23 @@
 
                             <div>
                                 <label class="block font-semibold text-[13px] text-[#073f36] mb-[6px]">
-                                    Kode Voucher (Opsional: coba <code class="px-1.5 py-0.5 rounded bg-[#f7f6f0] border border-[#dce4db]">JEBREET10</code> atau <code class="px-1.5 py-0.5 rounded bg-[#f7f6f0] border border-[#dce4db]">MABAR20K</code>)
+                                    Kode Voucher (Opsional)
                                 </label>
                                 <input
                                     type="text"
                                     name="voucher_code"
                                     value="{{ old('voucher_code') }}"
-                                    placeholder="Masukkan kode voucher"
+                                    placeholder="Masukkan kode voucher jika ada"
                                     class="w-full h-[46px] px-[14px] bg-white border border-[#dce4db] focus:border-[#073f36] rounded-[12px] text-[14px] focus:outline-none"
                                 >
                             </div>
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-[12px]">
                                 <div>
-                                    <label class="block font-semibold text-[13px] text-[#073f36] mb-[6px]">Skema Pembayaran</label>
+                                    <label class="block font-semibold text-[13px] text-[#073f36] mb-[6px]">Pilihan Pembayaran</label>
                                     <select name="payment_type" class="w-full h-[46px] px-[14px] bg-white border border-[#dce4db] focus:border-[#073f36] rounded-[12px] text-[14px] focus:outline-none cursor-pointer">
                                         <option value="full">Bayar Penuh (100%)</option>
-                                        <option value="dp">Down Payment / DP (50%)</option>
+                                        <option value="dp">DP 50%</option>
                                     </select>
                                 </div>
                                 <div>
@@ -278,7 +284,7 @@
                                 type="submit"
                                 class="w-full h-[48px] rounded-[12px] bg-[#073f36] hover:bg-[#052e27] transition-colors text-white font-['Poppins',sans-serif] font-semibold text-[14px] cursor-pointer"
                             >
-                                Lanjut ke Checkout
+                                Lanjut ke Pembayaran
                             </button>
                         </section>
                     </div>
@@ -286,7 +292,30 @@
             </form>
         @endif
     </main>
+
+    {{-- 5. FOOTER (#104f43) --}}
     @include('partials.public-footer')
+
+    <script>
+        (function () {
+            const radios = document.querySelectorAll('input[name="customer_mode"]');
+            const customFields = document.getElementById('custom-customer-fields');
+            if (!radios.length || !customFields) return;
+
+            const inputs = customFields.querySelectorAll('input');
+            const syncCustomerFields = () => {
+                const selected = document.querySelector('input[name="customer_mode"]:checked');
+                const isCustom = selected && selected.value === 'custom';
+                customFields.classList.toggle('hidden', !isCustom);
+                inputs.forEach((input) => {
+                    input.disabled = !isCustom;
+                });
+            };
+
+            radios.forEach((radio) => radio.addEventListener('change', syncCustomerFields));
+            syncCustomerFields();
+        })();
+    </script>
 
 </body>
 </html>

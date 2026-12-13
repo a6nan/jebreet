@@ -3,7 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Booking - JEBREET!</title>
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}?v=2">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}?v=2">
+    <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}?v=2">
+    <title>Booking Saya - JEBREET!</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-[#f7f6f0] min-h-screen antialiased font-['Inter',sans-serif] text-[#073f36] overflow-x-hidden flex flex-col">
@@ -22,10 +25,10 @@
                         &larr; Kembali ke Profil Akun
                     </a>
                     <h1 class="mt-[8px] font-['Poppins',sans-serif] font-bold text-[24px] md:text-[32px] leading-[1.2] text-white">
-                        Daftar Reservasi Saya
+                        Booking Saya
                     </h1>
                     <p class="mt-[4px] text-[13px] md:text-[14px] text-[#cbdbcb]">
-                        Pantau status pembayaran, e-ticket, reschedule, hingga ulasan venue di satu tempat.
+                        Lihat e-ticket, status pembayaran, dan jadwal mainmu.
                     </p>
                 </div>
 
@@ -36,11 +39,11 @@
                     </div>
                     <div class="rounded-[14px] bg-white/10 border border-white/15 px-[16px] py-[10px]">
                         <p class="text-[11px] text-[#cbdbcb]">Saldo Jebreet Points</p>
-                        <p class="font-['Poppins',sans-serif] font-bold text-[14px] text-white">{{ number_format(auth()->user()->points ?? 0) }} poin</p>
+                        <p class="font-['Poppins',sans-serif] font-bold text-[14px] text-white">{{ number_format(auth()->user()->points ?? 0, 0, ',', '.') }} poin</p>
                     </div>
                     <a
                         href="{{ route('venues.explore') }}"
-                        class="h-[46px] px-[18px] rounded-[12px] bg-[#dbe6b7] hover:bg-[#cddba1] text-[#073f36] font-['Poppins',sans-serif] font-semibold text-[13px] inline-flex items-center justify-center transition-colors"
+                        class="jb-press h-[46px] px-[18px] rounded-[12px] bg-[#dbe6b7] hover:bg-[#cddba1] text-[#073f36] font-['Poppins',sans-serif] font-semibold text-[13px] inline-flex items-center justify-center transition-colors"
                     >
                         + Booking Baru
                     </a>
@@ -58,15 +61,29 @@
                         'cancelled' => 'bg-[#fdf2f2] text-[#9b2c2c]',
                         default => 'bg-[#fef6e6] text-[#9b6500]',
                     };
+                    $bookingLabel = match($b->booking_status) {
+                        'confirmed' => 'Terkonfirmasi',
+                        'completed' => 'Selesai',
+                        'cancelled' => 'Dibatalkan',
+                        default => 'Menunggu',
+                    };
                     $paymentBadge = match($b->payment_status) {
                         'paid' => 'bg-[#e8ede2] text-[#073f36]',
                         'dp_paid' => 'bg-[#e6f4f1] text-[#177b6d]',
                         'refunded' => 'bg-[#eef2f5] text-[#4b5c6b]',
                         default => 'bg-[#fdf2f2] text-[#9b2c2c]',
                     };
+                    $paymentLabel = match($b->payment_status) {
+                        'paid' => 'Lunas',
+                        'dp_paid' => 'DP Lunas',
+                        'expired' => 'Kedaluwarsa',
+                        'failed' => 'Gagal',
+                        'refunded' => 'Dikembalikan',
+                        default => 'Belum Dibayar',
+                    };
                 @endphp
 
-                <article class="bg-white border border-[#dce4db] hover:border-[#073f36]/40 transition-colors rounded-[20px] p-[18px] md:p-[24px]">
+                <article class="jb-card bg-white border border-[#dce4db] hover:border-[#073f36]/40 transition-colors rounded-[20px] p-[18px] md:p-[24px]">
                     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-[16px]">
                         <div class="space-y-[8px] min-w-0">
                             <div class="flex flex-wrap items-center gap-[8px]">
@@ -74,11 +91,28 @@
                                     {{ $b->booking_code }}
                                 </span>
                                 <span class="px-[10px] py-[2px] rounded-full text-[11px] font-semibold {{ $bookingBadge }}">
-                                    {{ strtoupper($b->booking_status) }}
+                                    {{ $bookingLabel }}
                                 </span>
                                 <span class="px-[10px] py-[2px] rounded-full text-[11px] font-semibold {{ $paymentBadge }}">
-                                    {{ strtoupper($b->payment_status) }}
+                                    {{ $paymentLabel }}
                                 </span>
+                                @if($b->refund_status)
+                                    @php
+                                        $refundBadge = match($b->refund_status) {
+                                            'completed' => 'bg-[#e8ede2] text-[#073f36]',
+                                            'rejected' => 'bg-[#fdf2f2] text-[#9b2c2c]',
+                                            default => 'bg-[#fef6e6] text-[#9b6500]',
+                                        };
+                                        $refundLabel = match($b->refund_status) {
+                                            'completed' => 'Refund Selesai',
+                                            'rejected' => 'Refund Ditolak',
+                                            default => 'Refund Diproses',
+                                        };
+                                    @endphp
+                                    <span class="px-[10px] py-[2px] rounded-full text-[11px] font-semibold {{ $refundBadge }}">
+                                        {{ $refundLabel }}
+                                    </span>
+                                @endif
                             </div>
 
                             <div>
@@ -94,9 +128,9 @@
 
                             @if(($b->points_used ?? 0) > 0 || ($b->points_earned ?? 0) > 0)
                                 <p class="text-[12px] text-[#4b7062] bg-[#f7f6f0] inline-block px-[10px] py-[4px] rounded-[8px] border border-[#dce4db]">
-                                    Poin Ditukar: <strong>{{ number_format($b->points_used ?? 0) }} poin</strong> (-Rp {{ number_format($b->points_discount ?? 0) }})
+                                    Poin Ditukar: <strong>{{ number_format($b->points_used ?? 0, 0, ',', '.') }} poin</strong> (-Rp {{ number_format($b->points_discount ?? 0, 0, ',', '.') }})
                                     <span class="mx-1.5">|</span>
-                                    Poin Didapat{{ $b->payment_status === 'paid' ? '' : ' (saat lunas)' }}: <strong>+{{ number_format($b->points_earned ?? 0) }} poin</strong>
+                                    Poin Didapat{{ $b->payment_status === 'paid' ? '' : ' (saat lunas)' }}: <strong>+{{ number_format($b->points_earned ?? 0, 0, ',', '.') }} poin</strong>
                                 </p>
                             @endif
                         </div>
@@ -105,15 +139,15 @@
                             <div class="md:text-right">
                                 <p class="text-[11px] text-[#586a60]">Total Tagihan</p>
                                 <p class="font-['Poppins',sans-serif] font-bold text-[18px] md:text-[20px] text-[#073f36]">
-                                    Rp {{ number_format($b->total_price) }}
+                                    Rp {{ number_format($b->total_price, 0, ',', '.') }}
                                 </p>
                             </div>
 
                             <a
                                 href="{{ route('bookings.show', $b) }}"
-                                class="h-[42px] px-[18px] rounded-[12px] bg-[#073f36] hover:bg-[#052e27] transition-colors text-white font-['Poppins',sans-serif] font-semibold text-[13px] inline-flex items-center justify-center whitespace-nowrap"
+                                class="jb-press h-[42px] px-[18px] rounded-[12px] bg-[#073f36] hover:bg-[#052e27] transition-colors text-white font-['Poppins',sans-serif] font-semibold text-[13px] inline-flex items-center justify-center whitespace-nowrap"
                             >
-                                Detail / E-Ticket / Kelola
+                                Lihat E-Ticket
                             </a>
                         </div>
                     </div>
@@ -121,21 +155,23 @@
             @empty
                 <div class="bg-white border border-[#dce4db] rounded-[20px] p-[36px] text-center">
                     <p class="font-['Poppins',sans-serif] font-bold text-[18px] text-[#073f36]">
-                        Belum ada riwayat booking.
+                        Belum ada booking.
                     </p>
                     <p class="mt-[4px] text-[14px] text-[#586a60]">
-                        Yuk cari lapangan olahraga favoritmu dan buat reservasi pertama!
+                        Cari lapangan dan buat reservasi pertamamu.
                     </p>
                     <a
                         href="{{ route('venues.explore') }}"
                         class="mt-[18px] inline-flex items-center justify-center h-[44px] px-[22px] rounded-[12px] bg-[#073f36] hover:bg-[#052e27] text-white font-['Poppins',sans-serif] font-semibold text-[13px] transition-colors"
                     >
-                        Jelajahi Venue
+                        Cari Venue
                     </a>
                 </div>
             @endforelse
         </section>
     </main>
+
+    {{-- 4. FOOTER (#104f43) --}}
     @include('partials.public-footer')
 
 </body>

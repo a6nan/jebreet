@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}?v=2">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}?v=2">
+    <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}?v=2">
     <title>Kelola Venue - Admin</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -144,7 +147,7 @@
                                 {{-- Edit Venue Accordion --}}
                                 <details class="bg-[#f7f6f0] border border-[#dce4db] rounded-[14px] p-4">
                                     <summary class="font-semibold text-[13px] text-[#073f36] cursor-pointer select-none">
-                                        Edit Venue &amp; Upload Multi-Foto Gallery
+                                        Edit Venue &amp; Galeri Foto
                                     </summary>
 
                                     <form method="POST" action="{{ route('admin.venues.update', $venue) }}" enctype="multipart/form-data" class="mt-4 space-y-3.5">
@@ -242,8 +245,8 @@
                                                                 </span>
                                                             </div>
                                                             <p class="text-[12px] text-[#586a60] mt-0.5">
-                                                                Weekday: <strong class="text-[#073f36]">Rp {{ number_format($court->price_per_hour) }}</strong> &bull;
-                                                                Weekend: <strong class="text-[#073f36]">Rp {{ number_format($court->weekend_price_per_hour ?? $court->price_per_hour) }}</strong> &bull;
+                                                                Weekday: <strong class="text-[#073f36]">Rp {{ number_format($court->price_per_hour, 0, ',', '.') }}</strong> &bull;
+                                                                Weekend: <strong class="text-[#073f36]">Rp {{ number_format($court->weekend_price_per_hour ?? $court->price_per_hour, 0, ',', '.') }}</strong> &bull;
                                                                 Happy Hour: -{{ $court->happy_hour_discount_percent }}% &bull;
                                                                 Peak Hour: +{{ $court->peak_hour_surcharge_percent }}%
                                                             </p>

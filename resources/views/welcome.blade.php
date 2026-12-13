@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}?v=2">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}?v=2">
+    <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}?v=2">
     <title>JEBREET! - Reservasi Lapangan Olahraga</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
@@ -24,20 +27,20 @@
         <div class="absolute inset-0 bg-gradient-to-r from-[#003f36]/55 via-[#003f36]/20 to-transparent md:bg-none shadow-[inset_0px_4px_3px_0px_rgba(0,0,0,0.25)]"></div>
 
         <div class="relative z-10 w-full max-w-[1200px] mx-auto px-[20px] md:px-[32px] xl:px-0 pt-[64px] pb-[32px] md:pt-[80px] md:pb-0">
-            <h1 class="font-['Poppins',sans-serif] font-bold text-[clamp(30px,7.5vw,64px)] leading-[1.15] bg-gradient-to-br from-white via-[#aacebf] to-[#549d7e] bg-clip-text text-transparent max-w-[92%] sm:max-w-[480px] md:max-w-[650px]">
+            <h1 class="jb-hero-enter font-['Poppins',sans-serif] font-bold text-[clamp(30px,7.5vw,64px)] leading-[1.15] bg-gradient-to-br from-white via-[#aacebf] to-[#549d7e] bg-clip-text text-transparent max-w-[92%] sm:max-w-[480px] md:max-w-[650px]">
                 Find Your Court<br>Play Your Game!
             </h1>
 
             {{-- Search Bar --}}
-            <form action="{{ route('venues.explore') }}" method="GET" class="mt-[20px] sm:mt-[26px] md:mt-[36px] w-full max-w-[360px] sm:max-w-[440px] md:max-w-[579px] h-[44px] md:h-[54px] bg-white/90 border-[0.6px] border-[#536b61] rounded-[12px] md:rounded-[15px] shadow-[0px_8px_24px_0px_rgba(0,63,54,0.10)] md:shadow-[0px_12px_36px_0px_rgba(0,63,54,0.06)] pl-[14px] md:pl-[27px] pr-[5px] md:pr-[6px] flex items-center gap-[10px] md:gap-[16px]">
+            <form action="{{ route('venues.explore') }}" method="GET" class="jb-hero-enter-delay mt-[20px] sm:mt-[26px] md:mt-[36px] w-full max-w-[360px] sm:max-w-[440px] md:max-w-[579px] h-[44px] md:h-[54px] bg-white/90 border-[0.6px] border-[#536b61] rounded-[12px] md:rounded-[15px] shadow-[0px_8px_24px_0px_rgba(0,63,54,0.10)] md:shadow-[0px_12px_36px_0px_rgba(0,63,54,0.06)] pl-[14px] md:pl-[27px] pr-[5px] md:pr-[6px] flex items-center gap-[10px] md:gap-[16px]">
                 <img src="{{ asset('assets/figma/home/badab.svg') }}" alt="" class="w-[18px] h-[18px] md:w-[24px] md:h-[24px] shrink-0">
                 <input
                     type="text"
                     name="q"
-                    placeholder="Cari venue atau olahraga . . . ."
+                    placeholder="Cari venue atau olahraga..."
                     class="w-full bg-transparent font-['Poppins',sans-serif] text-[13px] md:text-[15px] text-[#073f36] placeholder:text-[#4b7062] focus:outline-none"
                 >
-                <button type="submit" aria-label="Cari" class="w-[34px] h-[34px] md:w-[42px] md:h-[42px] rounded-[8px] md:rounded-[9px] bg-[#177b6d] flex items-center justify-center shrink-0 cursor-pointer hover:bg-[#0f5e53] transition-colors">
+                <button type="submit" aria-label="Cari" class="jb-press w-[34px] h-[34px] md:w-[42px] md:h-[42px] rounded-[8px] md:rounded-[9px] bg-[#177b6d] flex items-center justify-center shrink-0 cursor-pointer hover:bg-[#0f5e53] transition-colors">
                     <img src="{{ asset('assets/figma/home/9a3a2.svg') }}" alt="Cari" class="w-[16px] h-[16px] md:w-[22px] md:h-[22px]">
                 </button>
             </form>
@@ -60,18 +63,19 @@
             $sportCards = [
                 ['label' => 'Basket', 'slug' => 'basket', 'icon' => 'assets/figma/home/ca918.svg', 'size' => 'w-[34px] h-[34px] md:w-[52px] md:h-[52px]'],
                 ['label' => 'Futsal', 'slug' => 'futsal', 'icon' => 'assets/figma/home/dc865.svg', 'size' => 'w-[36px] h-[36px] md:w-[56px] md:h-[56px]'],
-                ['label' => 'Tennis', 'slug' => 'tenis', 'icon' => 'assets/figma/home/6ef85.svg', 'size' => 'w-[32px] h-[32px] md:w-[49px] md:h-[49px]'],
+                ['label' => 'Tenis', 'slug' => 'tenis', 'icon' => 'assets/figma/home/6ef85.svg', 'size' => 'w-[32px] h-[32px] md:w-[49px] md:h-[49px]'],
                 ['label' => 'Padel', 'slug' => 'padel', 'icon' => 'assets/figma/home/5d872.svg', 'size' => 'w-[34px] h-[34px] md:w-[52px] md:h-[52px]'],
                 ['label' => 'Badminton', 'slug' => 'badminton', 'icon' => 'assets/figma/home/84d8b.svg', 'size' => 'w-[30px] h-[30px] md:w-[45px] md:h-[45px]'],
             ];
         @endphp
 
         <div class="relative mt-[12px] md:mt-[22px]">
-            <div id="sport-carousel" class="px-[20px] md:px-[32px] xl:px-0 flex md:grid md:grid-cols-5 items-center gap-[12px] md:gap-[25px] overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory py-[4px]">
+            <div id="sport-carousel" data-reveal-stagger class="px-[20px] md:px-[32px] xl:px-0 flex md:grid md:grid-cols-5 items-center gap-[12px] md:gap-[25px] overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory py-[4px]">
                 @foreach($sportCards as $sport)
                     <a
                         href="{{ route('venues.explore', ['sport_type' => $sport['slug']]) }}"
-                        class="snap-start shrink-0 w-[96px] h-[88px] sm:w-[112px] sm:h-[98px] md:w-full md:h-[112px] rounded-[12px] md:rounded-[16px] bg-[rgba(193,220,201,0.55)] hover:bg-[rgba(193,220,201,0.85)] transition-colors flex flex-col items-center justify-center gap-[6px] md:gap-[8px] px-2"
+                        data-reveal
+                        class="jb-card jb-press snap-start shrink-0 w-[96px] h-[88px] sm:w-[112px] sm:h-[98px] md:w-full md:h-[112px] rounded-[12px] md:rounded-[16px] bg-[rgba(193,220,201,0.55)] hover:bg-[rgba(193,220,201,0.85)] transition-colors flex flex-col items-center justify-center gap-[6px] md:gap-[8px] px-2"
                     >
                         <img src="{{ asset($sport['icon']) }}" alt="{{ $sport['label'] }}" class="{{ $sport['size'] }} object-contain opacity-65">
                         <span class="font-['Inter',sans-serif] font-semibold text-[12px] sm:text-[13px] md:text-[15px] leading-[16px] md:leading-[22px] text-[#073c38]/80 text-center">
@@ -93,7 +97,7 @@
                 </svg>
             </button>
 
-            {{-- Mobile Right Fade + Scroll Cue --}}a
+            {{-- Mobile Right Fade + Scroll Cue --}}
             <div id="sport-fade-right" class="md:hidden pointer-events-none absolute right-0 top-0 bottom-0 w-[44px] bg-gradient-to-l from-[#f7f6f0] via-[#f7f6f0]/75 to-transparent"></div>
             <button
                 type="button"
@@ -109,7 +113,7 @@
 
         {{-- Mobile Scroll Indicator Hint --}}
         <div class="md:hidden mt-[6px] px-[20px] flex items-center justify-between text-[11px] text-[#586a60]">
-            <span>Geser ke kanan untuk lihat semua olahraga</span>
+            <span>Geser untuk lihat lainnya</span>
             <div class="w-[48px] h-[4px] rounded-full bg-[#dce4db] overflow-hidden">
                 <div id="sport-scroll-bar" class="h-full w-1/2 rounded-full bg-[#073f36] transition-all duration-150"></div>
             </div>
@@ -128,22 +132,22 @@
             </a>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-[18px] md:gap-[24px]">
+        <div data-reveal-stagger class="grid grid-cols-1 md:grid-cols-3 gap-[18px] md:gap-[24px]">
             @forelse($popularVenues as $venue)
-                <article class="bg-[#faf9f4] rounded-[17px] md:rounded-[18.65px] shadow-[0px_4px_12px_0px_rgba(18,62,53,0.08)] overflow-hidden flex flex-col justify-between">
+                <article data-reveal class="jb-card bg-[#faf9f4] rounded-[17px] md:rounded-[18.65px] shadow-[0px_4px_12px_0px_rgba(18,62,53,0.08)] overflow-hidden flex flex-col justify-between">
                     {{-- Venue Photo --}}
                     <div class="relative h-[146px] md:h-[160px] w-full overflow-hidden">
                         <img
                             src="{{ $venue->image_url }}"
                             alt="{{ $venue->name }}"
-                            class="w-full h-full object-cover"
+                            class="jb-card-img w-full h-full object-cover"
                         >
                         <a
                             href="{{ route('venues.show', $venue) }}"
-                            aria-label="Simpan favorit"
+                            aria-label="Lihat detail {{ $venue->name }}"
                             class="absolute right-[12px] top-[12px] w-[34px] h-[34px] md:w-[37px] md:h-[37px] rounded-full bg-[#073c38]/85 flex items-center justify-center hover:bg-[#073c38] transition-colors"
                         >
-                            <img src="{{ asset('assets/figma/home/ad140.svg') }}" alt="Favorit" class="w-[20px] h-[20px] md:w-[22px] md:h-[22px]">
+                            <img src="{{ asset('assets/figma/home/ad140.svg') }}" alt="Detail {{ $venue->name }}" class="w-[20px] h-[20px] md:w-[22px] md:h-[22px]">
                         </a>
                     </div>
 
@@ -177,7 +181,7 @@
                                     Mulai dari
                                 </p>
                                 <p class="font-['Inter',sans-serif] font-bold text-[15px] md:text-[16.5px] leading-[22px] text-[#073c38]">
-                                    Rp {{ number_format($venue->starting_price, 0, ',', '.') }} / sesi
+                                    Rp {{ number_format($venue->starting_price, 0, ',', '.') }} / jam
                                 </p>
                             </div>
 
@@ -200,7 +204,7 @@
     </section>
 
     {{-- 5. CTA OPEN PLAY --}}
-    <section class="max-w-[1200px] mx-auto w-full px-[20px] md:px-[32px] xl:px-0 py-[24px] md:py-[40px] flex flex-col items-center gap-[16px] md:gap-[24px]">
+    <section data-reveal class="max-w-[1200px] mx-auto w-full px-[20px] md:px-[32px] xl:px-0 py-[24px] md:py-[40px] flex flex-col items-center gap-[16px] md:gap-[24px]">
         {{-- Teks Open Play --}}
         <div class="flex flex-col gap-[4px] md:gap-[6px] items-center justify-center px-[20px] py-[4px]">
             <p class="font-['Poppins',sans-serif] font-medium leading-[18px] md:leading-[22px] text-[#4b7062] text-[12px] md:text-[15px] text-center">
@@ -219,7 +223,7 @@
         {{-- Tombol Cari Sekarang --}}
         <a
             href="{{ route('matches.index') }}"
-            class="bg-[#073f36] hover:bg-[#052e27] transition-colors flex items-center justify-center overflow-hidden px-[28px] md:px-[34px] py-[12px] md:py-[14px] rounded-[999px] shadow-[0px_6px_14px_0px_rgba(7,63,54,0.22)] font-['Poppins',sans-serif] font-semibold leading-[18px] text-[#f7f6f0] text-[13px] md:text-[14px] whitespace-nowrap"
+            class="jb-press bg-[#073f36] hover:bg-[#052e27] transition-colors flex items-center justify-center overflow-hidden px-[28px] md:px-[34px] py-[12px] md:py-[14px] rounded-[999px] shadow-[0px_6px_14px_0px_rgba(7,63,54,0.22)] font-['Poppins',sans-serif] font-semibold leading-[18px] text-[#f7f6f0] text-[13px] md:text-[14px] whitespace-nowrap"
         >
             Cari Sekarang
         </a>
@@ -231,7 +235,7 @@
         <div class="flex flex-col items-center text-center">
             <div class="inline-flex items-center px-[12px] md:px-[16px] py-[4px] rounded-[12px] md:rounded-[15px] bg-[#e8ede2]">
                 <span class="font-['Poppins',sans-serif] font-bold text-[11px] md:text-[11.5px] leading-[16px] md:leading-[20px] text-[#0a5145]">
-                    Our Testimonials
+                    Testimoni Pemain
                 </span>
             </div>
 
@@ -261,7 +265,7 @@
         </div>
 
         {{-- Testimonial Cards --}}
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-[12px] md:gap-[24px]">
+        <div data-reveal-stagger class="grid grid-cols-1 md:grid-cols-3 gap-[12px] md:gap-[24px]">
             @forelse ($testimonials as $index => $testimonial)
                 @php
                     $isFeatured = $index === 0;
@@ -269,7 +273,7 @@
                     $stars = trim(str_repeat('★ ', $rating) . str_repeat('☆ ', 5 - $rating));
                     $sportLabel = strtoupper(str_replace('_', ' ', $testimonial->booking?->court?->sport_type ?? 'SPORT'));
                 @endphp
-                <div class="{{ $isFeatured ? 'bg-[#073f36]' : 'bg-[#f7f6f0] border border-[#d8e0d2]' }} rounded-[14px] p-[20px] flex flex-col justify-between gap-[16px] md:min-h-[220px]">
+                <div data-reveal class="{{ $isFeatured ? 'bg-[#073f36]' : 'bg-[#f7f6f0] border border-[#d8e0d2]' }} rounded-[14px] p-[20px] flex flex-col justify-between gap-[16px] md:min-h-[220px]">
                     <div class="flex items-center justify-between font-['Inter',sans-serif] font-medium">
                         <span class="{{ $isFeatured ? 'text-[#dbe6b7]' : 'text-[#b47800]' }} text-[13px] leading-[18px]">{{ $stars }}</span>
                         <span class="{{ $isFeatured ? 'text-[#e8ede2]' : 'text-[#4b7062]' }} text-[10px] leading-[18px] tracking-wide">{{ $sportLabel }}</span>
@@ -289,14 +293,14 @@
             @empty
                 <div class="md:col-span-3 bg-[#f7f6f0] border border-[#d8e0d2] rounded-[14px] p-[24px] text-center">
                     <p class="font-['Inter',sans-serif] text-[14px] text-[#4b7062]">
-                        Belum ada testimoni pemain yang ditampilkan. Jadilah yang pertama berbagi pengalaman bermainmu!
+                        Belum ada ulasan pemain. Selesaikan booking pertamamu untuk berbagi cerita.
                     </p>
                 </div>
             @endforelse
         </div>
 
         {{-- Share Story CTA --}}
-        <div class="bg-[#e8ede2] rounded-[14px] p-[18px] md:px-[28px] md:py-[24px] flex flex-col md:flex-row md:items-center md:justify-between gap-[12px]">
+        <div data-reveal class="bg-[#e8ede2] rounded-[14px] p-[18px] md:px-[28px] md:py-[24px] flex flex-col md:flex-row md:items-center md:justify-between gap-[12px]">
             <div>
                 <h3 class="font-['Poppins',sans-serif] font-bold text-[15px] md:text-[22px] leading-[23px] md:leading-[28px] text-[#073f36]">
                     Habis main? Giliran ceritamu.
@@ -307,27 +311,29 @@
             </div>
             <a
                 href="{{ auth()->check() ? route('bookings.index') : route('login') }}"
-                class="w-full md:w-[220px] md:h-[48px] bg-[#073f36] hover:bg-[#052e27] transition-colors rounded-[8px] p-[12px] flex items-center justify-center font-['Inter',sans-serif] font-semibold text-[13px] leading-[20px] text-[#f7f6f0] shrink-0"
+                class="jb-press w-full md:w-[220px] md:h-[48px] bg-[#073f36] hover:bg-[#052e27] transition-colors rounded-[8px] p-[12px] flex items-center justify-center font-['Inter',sans-serif] font-semibold text-[13px] leading-[20px] text-[#f7f6f0] shrink-0"
             >
                 Tulis testimoni
             </a>
         </div>
     </section>
-    @include('partials.public-footer')
 
-    {{-- Floating Gemini AI Assistant Drawer --}}
+    {{-- 7. FOOTER (#104f43) --}}
+    @include('partials.public-footer', ['hasChatDrawer' => true])
+
+    {{-- Floating Chat Admin Drawer --}}
     <div class="fixed bottom-4 right-4 z-50 flex flex-col items-end">
-        <div id="gemini-chatbox" class="hidden mb-2 w-[320px] sm:w-[360px] bg-white border border-[#d8e0d2] rounded-[16px] shadow-xl overflow-hidden">
+        <div id="gemini-chatbox" class="jb-drawer-enter hidden mb-2 w-[320px] sm:w-[360px] bg-white border border-[#d8e0d2] rounded-[16px] shadow-xl overflow-hidden">
             <div class="bg-[#003f36] text-white px-4 py-2.5 flex items-center justify-between">
-                <span class="font-['Poppins',sans-serif] font-semibold text-[12px]">Asisten AI JEBREET!</span>
+                <span class="font-['Poppins',sans-serif] font-semibold text-[12px]">Admin Jebreet</span>
                 <button type="button" onclick="toggleChatDrawer()" class="text-white/80 hover:text-white text-sm cursor-pointer">&times;</button>
             </div>
-            <div id="chat-messages" class="h-[200px] overflow-y-auto p-3 space-y-2 text-[12px] bg-[#faf9f4] text-[#073c38]">
-                <div><em>Halo! Tanya rekomendasi lapangan, harga weekday/weekend, atau promo JEBREET! di sini.</em></div>
+            <div id="chat-messages" class="h-[280px] overflow-y-auto p-3 space-y-2.5 text-[12px] leading-relaxed bg-[#faf9f4] text-[#073c38]">
+                <div><em>Halo! Mau tanya jadwal lapangan atau cara booking?</em></div>
             </div>
             <form id="chat-form" class="p-2 bg-white border-t border-[#d8e0d2] flex gap-1.5">
                 <input type="text" id="chat-input" placeholder="Tulis pertanyaan..." class="flex-1 text-[12px] px-2.5 py-1.5 rounded-[8px] border border-[#d9dcd9] focus:outline-none focus:border-[#073f36]" required>
-                <button type="submit" class="px-3 py-1.5 bg-[#073f36] text-white rounded-[8px] text-[12px] font-semibold hover:bg-[#0b5748] cursor-pointer">Kirim</button>
+                <button type="submit" class="jb-press px-3 py-1.5 bg-[#073f36] text-white rounded-[8px] text-[12px] font-semibold hover:bg-[#0b5748] cursor-pointer">Kirim</button>
             </form>
         </div>
 
@@ -335,10 +341,10 @@
             id="gemini-chat-toggle"
             type="button"
             onclick="toggleChatDrawer()"
-            aria-label="Tanya Asisten AI Jebreet"
-            class="w-[46px] h-[46px] rounded-full bg-[#073f36] text-white shadow-lg border border-white/20 flex items-center justify-center hover:bg-[#0b5748] transition-colors cursor-pointer"
+            aria-label="Tanya Admin Jebreet"
+            class="jb-press w-[46px] h-[46px] rounded-full bg-[#073f36] text-white shadow-lg border border-white/20 flex items-center justify-center hover:bg-[#0b5748] transition-colors cursor-pointer"
         >
-            <img src="{{ asset('assets/figma/home/5f686.svg') }}" alt="Chat AI" class="w-[20px] h-[20px]">
+            <img src="{{ asset('assets/figma/home/5f686.svg') }}" alt="Chat Admin" class="w-[20px] h-[20px]">
         </button>
     </div>
 
@@ -374,6 +380,30 @@
         return /^(https?:\/\/|\/)/i.test(url);
     }
 
+    function appendFormattedSegment(container, plainText) {
+        const lines = plainText.split('\n');
+        lines.forEach(function (line, lineIndex) {
+            if (lineIndex > 0) {
+                container.appendChild(document.createElement('br'));
+            }
+            const boldRegex = /\*\*(.+?)\*\*/g;
+            let last = 0;
+            let bMatch;
+            while ((bMatch = boldRegex.exec(line)) !== null) {
+                if (bMatch.index > last) {
+                    container.appendChild(document.createTextNode(line.slice(last, bMatch.index)));
+                }
+                const strong = document.createElement('strong');
+                strong.textContent = bMatch[1];
+                container.appendChild(strong);
+                last = boldRegex.lastIndex;
+            }
+            if (last < line.length) {
+                container.appendChild(document.createTextNode(line.slice(last)));
+            }
+        });
+    }
+
     function appendTextWithAutoLinks(container, plainText) {
         const urlRegex = /(https?:\/\/[^\s<>"')]+)/gi;
         let lastIndex = 0;
@@ -381,7 +411,7 @@
 
         while ((match = urlRegex.exec(plainText)) !== null) {
             if (match.index > lastIndex) {
-                container.appendChild(document.createTextNode(plainText.slice(lastIndex, match.index)));
+                appendFormattedSegment(container, plainText.slice(lastIndex, match.index));
             }
             const url = match[1];
             if (isSafeUrl(url)) {
@@ -399,7 +429,7 @@
         }
 
         if (lastIndex < plainText.length) {
-            container.appendChild(document.createTextNode(plainText.slice(lastIndex)));
+            appendFormattedSegment(container, plainText.slice(lastIndex));
         }
     }
 
@@ -456,16 +486,42 @@
         appendChatMessage('Kamu', msg, false);
         input.value = '';
 
-        const res = await fetch("{{ route('chat.gemini') }}", {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': '{{ csrf_token() }}'
-            },
-            body: JSON.stringify({ message: msg })
-        });
-        const data = await res.json();
-        appendChatMessage('Jebreet AI', data.reply ?? 'Maaf, terjadi gangguan.', true);
+        const box = document.getElementById('chat-messages');
+        const typingRow = document.createElement('div');
+        typingRow.className = 'text-[#586a60] italic';
+        typingRow.textContent = 'Admin Jebreet sedang mengetik...';
+        box.appendChild(typingRow);
+        box.scrollTop = box.scrollHeight;
+
+        try {
+            const res = await fetch("{{ route('chat.gemini', [], false) }}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({ message: msg })
+            });
+
+            typingRow.remove();
+
+            if (res.status === 419) {
+                appendChatMessage('Admin Jebreet', 'Sesi halaman kedaluwarsa. Silakan refresh halaman lalu coba lagi.', false);
+                return;
+            }
+
+            if (res.status === 429) {
+                appendChatMessage('Admin Jebreet', 'Terlalu banyak permintaan. Tunggu sebentar sebelum mengirim pesan lagi.', false);
+                return;
+            }
+
+            const data = await res.json();
+            appendChatMessage('Admin Jebreet', data.reply ?? 'Maaf, terjadi gangguan.', true);
+        } catch (err) {
+            typingRow.remove();
+            appendChatMessage('Admin Jebreet', 'Maaf, koneksi sedang bermasalah. Silakan coba lagi.', false);
+        }
     });
 
     (function () {

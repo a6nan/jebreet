@@ -41,18 +41,20 @@ class ReportController extends Controller
                 'Status Pembayaran',
                 'Status Booking',
                 'Metode Pembayaran',
+                'Status Refund',
+                'Nominal Refund',
             ]);
 
             foreach ($bookings as $booking) {
                 fputcsv($handle, [
-                    $booking->booking_code,
+                    $this->sanitizeCsvCell($booking->booking_code),
                     $booking->booking_date?->format('Y-m-d'),
                     substr($booking->start_time, 0, 5).' - '.substr($booking->end_time, 0, 5),
-                    $booking->court?->venue?->name ?? '-',
-                    $booking->court?->name ?? '-',
-                    $booking->customer_name,
-                    $booking->customer_email,
-                    $booking->customer_phone,
+                    $this->sanitizeCsvCell($booking->court?->venue?->name ?? '-'),
+                    $this->sanitizeCsvCell($booking->court?->name ?? '-'),
+                    $this->sanitizeCsvCell($booking->customer_name),
+                    $this->sanitizeCsvCell($booking->customer_email),
+                    $this->sanitizeCsvCell($booking->customer_phone),
                     (int) round($booking->subtotal_price),
                     (int) round($booking->addons_total ?? 0),
                     (int) round($booking->discount_amount ?? 0),
@@ -62,7 +64,9 @@ class ReportController extends Controller
                     strtoupper($booking->payment_type),
                     $booking->payment_status,
                     $booking->booking_status,
-                    $booking->payment_method ?? '-',
+                    $this->sanitizeCsvCell($booking->payment_method ?? '-'),
+                    $booking->refund_status ?? '-',
+                    (int) round($booking->refund_amount ?? 0),
                 ]);
             }
 
@@ -70,5 +74,15 @@ class ReportController extends Controller
         }, $filename, [
             'Content-Type' => 'text/csv; charset=UTF-8',
         ]);
+    }
+
+    private function sanitizeCsvCell(?string $value): string
+    {
+        $text = (string) $value;
+        if ($text !== '' && preg_match('/^[\s\x00]*[=+\-@\t\r]/', $text)) {
+            return "'".$text;
+        }
+
+        return $text;
     }
 }

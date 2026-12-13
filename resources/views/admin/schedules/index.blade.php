@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}?v=2">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}?v=2">
+    <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}?v=2">
     <title>Kelola Jadwal &amp; Blokir Slot - Admin</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -23,10 +26,10 @@
                     </a>
 
                     <h1 class="mt-3 font-['Poppins',sans-serif] font-bold text-[24px] sm:text-[28px] leading-[1.3] text-[#073f36]">
-                        Matriks Jadwal Harian &amp; Blokir Lapangan
+                        Jadwal &amp; Blokir Lapangan
                     </h1>
                     <p class="mt-1 text-[13px] sm:text-[14px] text-[#586a60]">
-                        Pantau slot tersedia per jam dan blokir jadwal lapangan untuk perawatan atau acara internal.
+                        Pantau slot tersedia per jam dan blokir jadwal saat ada perawatan atau acara internal.
                     </p>
                 </div>
 
@@ -146,7 +149,7 @@
                     {{-- Matriks Jadwal Per Lapangan --}}
                     <section class="space-y-5">
                         <h2 class="font-['Poppins',sans-serif] font-bold text-[18px] sm:text-[20px] text-[#073f36]">
-                            Matriks Jadwal - {{ $selectedDate }}
+                            Jadwal Lapangan - {{ $selectedDate }}
                         </h2>
 
                         @forelse($matrix as $row)
@@ -178,6 +181,11 @@
                                                         'blocked' => 'bg-red-50 text-red-700 border border-red-200',
                                                         default => 'bg-[#e6ede3] text-[#073f36]',
                                                     };
+                                                    $statusLabel = match($slot['status']) {
+                                                        'booked' => 'Dipesan',
+                                                        'blocked' => 'Diblokir',
+                                                        default => 'Tersedia',
+                                                    };
                                                 @endphp
                                                 <tr class="hover:bg-[#faf9f4]/60">
                                                     <td class="py-2.5 px-5 font-semibold text-[#073f36] whitespace-nowrap">
@@ -185,7 +193,7 @@
                                                     </td>
                                                     <td class="py-2.5 px-5 whitespace-nowrap">
                                                         <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full {{ $statusPill }}">
-                                                            {{ strtoupper($slot['status']) }}
+                                                            {{ $statusLabel }}
                                                         </span>
                                                     </td>
                                                     <td class="py-2.5 px-5 text-[#586a60]">
