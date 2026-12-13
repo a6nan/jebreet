@@ -386,50 +386,7 @@
             </div>
         </div>
     </main>
-
-    {{-- 4. FOOTER (#104f43) --}}
-    <footer class="relative bg-[#104f43] text-[#f5f7f2] overflow-hidden mt-auto">
-        <img src="{{ asset('assets/figma/home/6e456.svg') }}" alt="" class="md:hidden pointer-events-none absolute right-0 bottom-0 w-[170px] h-[180px]">
-        <img src="{{ asset('assets/figma/home/9f2b9.svg') }}" alt="" class="hidden md:block pointer-events-none absolute right-0 bottom-0 w-[289px] h-[306px]">
-
-        <div class="max-w-[1200px] mx-auto px-[20px] md:px-[32px] xl:px-0 pt-[30px] md:pt-[65px] pb-[28px] md:pb-[56px] relative z-10">
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-[24px] md:gap-[32px]">
-                <div class="md:col-span-5 flex flex-col justify-between">
-                    <div>
-                        <div aria-label="JEBREET">
-                            <img src="{{ asset('assets/figma/jebreet-logo-white.svg') }}" alt="JEBREET" class="h-[46px] md:h-[58px] w-auto object-contain -ml-[6px]">
-                        </div>
-                        <div class="mt-[16px] md:mt-[20px] flex items-start gap-[6px]">
-                            <img src="{{ asset('assets/figma/home/2ed3d.svg') }}" alt="" class="w-[12px] h-[12px] md:w-[15px] md:h-[15px] mt-[1px] shrink-0">
-                            <p class="font-['Poppins',sans-serif] text-[8px] md:text-[10.5px] leading-[11px] md:leading-[16px] text-[#d8e7df] max-w-[235px] md:max-w-[300px]">
-                                Grand ITC Permata Hijau, Kantor Diamond No. 11 &amp; 12, Jl. Arteri Permata Hijau, Kota Administrasi Jakarta Selatan, DKI Jakarta, 12210, Indonesia
-                            </p>
-                        </div>
-                    </div>
-                </div>
-                <div class="md:col-span-3 md:pt-[18px]">
-                    <h4 class="font-['Poppins',sans-serif] font-bold text-[10px] md:text-[13px] tracking-[1px] text-[#f5f7f2] uppercase">NAVIGASI</h4>
-                    <ul class="mt-[12px] md:mt-[18px] space-y-[10px] md:space-y-[14px] font-['Poppins',sans-serif] text-[9px] md:text-[13px] text-[#d8e7df]">
-                        <li><a href="{{ route('home') }}" class="hover:text-white">Home</a></li>
-                        <li><a href="{{ route('matches.index') }}" class="hover:text-white">Open Play</a></li>
-                        <li><a href="{{ route('venues.explore') }}" class="hover:text-white">Venue Booking</a></li>
-                    </ul>
-                </div>
-                <div class="md:col-span-4 md:pt-[18px]">
-                    <h4 class="font-['Poppins',sans-serif] font-bold text-[10px] md:text-[13px] tracking-[1px] text-[#f5f7f2] uppercase">HUBUNGI KAMI</h4>
-                    <div class="mt-[12px] md:mt-[18px] space-y-[10px] font-['Poppins',sans-serif] text-[9px] md:text-[13px] text-[#d8e7df]">
-                        <p>jebreetcourt@gmail.com</p>
-                        <p>+62 852-9444-1919</p>
-                    </div>
-                </div>
-            </div>
-            <div class="mt-[28px] md:mt-[42px] pt-[16px] md:pt-[22px] border-t border-white/15">
-                <p class="font-['Poppins',sans-serif] text-[8.5px] md:text-[11px] leading-[14px] md:leading-[18px] text-[#c0d7cc]">
-                    © 2026 Jebreet. Seluruh hak cipta dilindungi.
-                </p>
-            </div>
-        </div>
-    </footer>
+    @include('partials.public-footer')
 
 </body>
 </html>

@@ -34,6 +34,8 @@ Route::post('/chat/gemini', [ChatController::class, 'ask'])->name('chat.gemini')
 Route::get('/', [VenueController::class, 'home'])->name('home');
 Route::get('/explore', [VenueController::class, 'explore'])->name('venues.explore');
 Route::get('/venues/{venue:slug}', [VenueController::class, 'show'])->name('venues.show');
+Route::view('/syarat-ketentuan', 'terms')->name('terms');
+Route::view('/kebijakan-privasi', 'privacy')->name('privacy');
 
 // Fitur Main Bersama (Matchmaking)
 Route::get('/matches', [MatchController::class, 'index'])->name('matches.index');
