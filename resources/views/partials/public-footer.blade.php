@@ -28,6 +28,8 @@
                     <li><a href="{{ route('matches.index') }}" class="hover:text-white">Open Play</a></li>
                     <li><a href="{{ route('venues.explore') }}" class="hover:text-white">Cari Venue</a></li>
                     <li><a href="{{ auth()->check() ? route('bookings.index') : route('login') }}" class="hover:text-white">Booking Saya</a></li>
+                    <li><a href="{{ route('terms') }}" class="hover:text-white">Syarat &amp; Ketentuan</a></li>
+                    <li><a href="{{ route('privacy') }}" class="hover:text-white">Kebijakan Privasi</a></li>
                 </ul>
             </div>
 
