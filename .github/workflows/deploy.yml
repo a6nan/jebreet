@@ -27,14 +27,20 @@ jobs:
         run: |
           ssh -o StrictHostKeyChecking=no root@100.112.47.12 << 'EOF'
             set -e
-            cd /var/www/UASPBP
+            export NVM_DIR="$HOME/.nvm"
+            [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
 
+            cd /var/www/UASPBP
             git fetch origin main
             git reset --hard origin/main
 
             export COMPOSER_ALLOW_SUPERUSER=1
             composer install --no-dev --optimize-autoloader --no-interaction
 
+            npm ci
+            npm run build
+
+            php artisan storage:link || true
             php artisan migrate --force
             php artisan optimize:clear
             php artisan config:cache

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Mail\OtpMail;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 
@@ -34,6 +35,7 @@ class ForgotPasswordController extends Controller
             'otp_code' => $otp,
             'otp_expires_at' => now()->addMinutes(5),
         ]);
+        Cache::forget('otp_reset_attempts:'.strtolower($user->email));
 
         Mail::to($user->email)->send(new OtpMail($otp, $user->name));
         $request->session()->put('reset_email', $user->email);
@@ -72,7 +74,21 @@ class ForgotPasswordController extends Controller
             return redirect()->route('password.request');
         }
 
-        if (! $user->otp_code || $user->otp_code !== $request->otp_code) {
+        $attemptKey = 'otp_reset_attempts:'.strtolower($email);
+
+        if (! $user->otp_code || ! hash_equals((string) $user->otp_code, (string) $request->otp_code)) {
+            $attempts = (int) Cache::get($attemptKey, 0) + 1;
+            if ($attempts >= 5) {
+                $user->update(['otp_code' => null, 'otp_expires_at' => null]);
+                Cache::forget($attemptKey);
+
+                return back()->withErrors([
+                    'otp_code' => 'Terlalu banyak percobaan OTP gagal. Silakan kirim ulang kode baru.',
+                ]);
+            }
+
+            Cache::put($attemptKey, $attempts, now()->addMinutes(5));
+
             return back()->withErrors([
                 'otp_code' => 'Kode OTP salah.',
             ]);
@@ -83,6 +99,8 @@ class ForgotPasswordController extends Controller
                 'otp_code' => 'Kode OTP sudah kedaluwarsa. Silakan kirim ulang.',
             ]);
         }
+
+        Cache::forget($attemptKey);
 
         $user->update([
             'password' => Hash::make($request->password),
@@ -114,6 +132,7 @@ class ForgotPasswordController extends Controller
             'otp_code' => $otp,
             'otp_expires_at' => now()->addMinutes(5),
         ]);
+        Cache::forget('otp_reset_attempts:'.strtolower($email));
 
         Mail::to($user->email)->send(new OtpMail($otp, $user->name));
 

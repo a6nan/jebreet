@@ -1,87 +1,321 @@
 <!DOCTYPE html>
-<html lang="id">
-<head><meta charset="UTF-8"><title>Booking {{ $venue->name }} - JEBREET!</title></head>
-<body>
-    <a href="{{ route('venues.show', $venue) }}">&larr; Kembali ke Detail Venue</a>
-    <h1>Reservasi: {{ $venue->name }}</h1>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}?v=2">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}?v=2">
+    <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}?v=2">
+    <title>Booking {{ $venue->name }} - JEBREET!</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body class="bg-[#f7f6f0] min-h-screen antialiased font-['Inter',sans-serif] text-[#073f36] overflow-x-hidden flex flex-col">
 
-    @if ($errors->any())
-        <ul style="color:red;">
-            @foreach($errors->all() as $err) <li>{{ $err }}</li> @endforeach
-        </ul>
-    @endif
+    {{-- 1. NAVBAR (#003f36) --}}
+    @include('partials.public-navbar', ['active' => 'explore'])
 
-    <form method="GET" action="{{ route('bookings.create', $venue) }}">
-        <label>Tanggal Main:</label>
-        <input type="date" name="date" value="{{ $selectedDate }}" min="{{ now()->toDateString() }}">
+    {{-- MAIN CONTENT --}}
+    <main class="flex-1 max-w-[1200px] mx-auto w-full px-[16px] sm:px-[24px] md:px-[32px] xl:px-0 pt-[22px] md:pt-[32px] pb-[48px] md:pb-[64px]">
 
-        <label>Pilih Lapangan:</label>
-        <select name="court_id">
-            @foreach($venue->courts as $c)
-                <option value="{{ $c->id }}" @selected($selectedCourt?->id === $c->id)>
-                    {{ $c->name }} (Rp {{ number_format($c->priceForDate($selectedDate)) }}/jam)
-                </option>
-            @endforeach
-        </select>
-        <button type="submit">Muat Slot</button>
-    </form>
+        <div class="mb-[16px]">
+            <a href="{{ route('venues.show', $venue) }}" class="inline-flex items-center gap-[6px] text-[13px] font-semibold text-[#177b6d] hover:underline">
+                &larr; Kembali ke Detail Venue
+            </a>
+        </div>
 
-    <hr>
+        {{-- 2. HEADER --}}
+        <section class="bg-[#073f36] rounded-[22px] p-[22px] md:p-[30px] text-[#f7f6f0] shadow-[0px_8px_24px_0px_rgba(7,63,54,0.14)]">
+            <span class="inline-flex items-center px-[10px] py-[3px] rounded-full bg-[#dbe6b7] text-[#073f36] font-['Poppins',sans-serif] font-bold text-[11px]">
+                RESERVASI LAPANGAN
+            </span>
+            <h1 class="mt-[8px] font-['Poppins',sans-serif] font-bold text-[22px] md:text-[30px] leading-[1.2] text-white">
+                Reservasi: {{ $venue->name }}
+            </h1>
+            <p class="mt-[4px] text-[13px] md:text-[14px] text-[#cbdbcb]">
+                Pilih tanggal, lapangan, jam main, dan metode pembayaran.
+            </p>
+        </section>
 
-    @if($selectedCourt)
-    <form method="POST" action="{{ route('bookings.store', $venue) }}">
-        @csrf
-        <input type="hidden" name="court_id" value="{{ $selectedCourt->id }}">
-        <input type="hidden" name="booking_date" value="{{ $selectedDate }}">
-
-        @if($activeOtherOrder)
-            <div style="border:1px solid orange; padding:10px; margin-bottom:10px;">
-                <strong>Perhatian:</strong> Kamu masih memiliki pesanan aktif yang belum dibayar di
-                <strong>{{ $activeOtherOrder->court->venue->name }}</strong> ({{ $activeOtherOrder->booking_code }}).<br>
-                <label>
-                    <input type="checkbox" name="confirm_switch_venue" value="1" required>
-                    Ya, Ganti Venue (batalkan order sebelumnya)
-                </label>
+        {{-- Validation Errors --}}
+        @if ($errors->any())
+            <div class="mt-[18px] rounded-[14px] border border-[#e3b5b5] bg-[#fdf2f2] px-[16px] py-[12px] text-[13px] text-[#9b2c2c]">
+                <ul class="list-disc pl-5 space-y-1">
+                    @foreach($errors->all() as $err)
+                        <li>{{ $err }}</li>
+                    @endforeach
+                </ul>
             </div>
         @endif
 
-        <h3>1. Pilih Slot Waktu ({{ $selectedDate }})</h3>
-        @foreach($slots as $s)
-            <label style="margin-right:10px;">
-                <input type="checkbox" name="hours[]" value="{{ $s['hour'] }}" @disabled(!$s['available'])>
-                {{ $s['label'] }} {{ $s['available'] ? '' : '(Terisi)' }}
-            </label><br>
-        @endforeach
+        {{-- 3. PILIH TANGGAL & LAPANGAN --}}
+        <section class="mt-[22px] bg-white border border-[#dce4db] rounded-[20px] p-[18px] md:p-[24px]">
+            <form method="GET" action="{{ route('bookings.create', $venue) }}" class="grid grid-cols-1 sm:grid-cols-12 gap-[14px] items-end">
+                <div class="sm:col-span-4">
+                    <label class="block font-semibold text-[13px] text-[#073f36] mb-[6px]">Tanggal Main</label>
+                    <input
+                        type="date"
+                        name="date"
+                        value="{{ $selectedDate }}"
+                        min="{{ now()->toDateString() }}"
+                        class="w-full h-[46px] px-[14px] bg-white border border-[#dce4db] focus:border-[#073f36] rounded-[12px] text-[14px] text-[#073f36] focus:outline-none"
+                    >
+                </div>
 
-        <h3>2. Data Pemesan</h3>
-        <label><input type="radio" name="customer_mode" value="account" checked> Sesuai data akun ({{ auth()->user()->name }})</label><br>
-        <label><input type="radio" name="customer_mode" value="custom"> Isi data berbeda (baru):</label><br>
-        <input type="text" name="customer_name" placeholder="Nama pemesan">
-        <input type="text" name="customer_phone" placeholder="No. HP / WA">
-        <input type="email" name="customer_email" placeholder="Email">
+                <div class="sm:col-span-6">
+                    <label class="block font-semibold text-[13px] text-[#073f36] mb-[6px]">Pilih Lapangan</label>
+                    <select
+                        name="court_id"
+                        class="w-full h-[46px] px-[14px] bg-white border border-[#dce4db] focus:border-[#073f36] rounded-[12px] text-[14px] text-[#073f36] focus:outline-none cursor-pointer"
+                    >
+                        @foreach($venue->courts as $c)
+                            <option value="{{ $c->id }}" @selected($selectedCourt?->id === $c->id)>
+                                {{ $c->name }} (Rp {{ number_format($c->priceForDate($selectedDate), 0, ',', '.') }}/jam)
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
 
-        <h3>3. Voucher & Pembayaran</h3>
-        <label>Kode Voucher (Opsional: coba <code>JEBREET10</code> atau <code>MABAR20K</code>):</label><br>
-        <input type="text" name="voucher_code" value="{{ old('voucher_code') }}"><br><br>
+                <div class="sm:col-span-2">
+                    <button
+                        type="submit"
+                        class="w-full h-[46px] rounded-[12px] bg-[#073f36] hover:bg-[#052e27] transition-colors text-white font-['Poppins',sans-serif] font-semibold text-[13px] cursor-pointer"
+                    >
+                        Muat Slot
+                    </button>
+                </div>
+            </form>
+        </section>
 
-        <label>Skema Pembayaran:</label><br>
-        <select name="payment_type">
-            <option value="full">Bayar Penuh (100%)</option>
-            <option value="dp">Down Payment / DP (50%)</option>
-        </select><br><br>
+        {{-- 4. FORM CHECKOUT --}}
+        @if($selectedCourt)
+            <form method="POST" action="{{ route('bookings.store', $venue) }}" class="mt-[22px] space-y-[20px]">
+                @csrf
+                <input type="hidden" name="court_id" value="{{ $selectedCourt->id }}">
+                <input type="hidden" name="booking_date" value="{{ $selectedDate }}">
 
-        <label>Metode Pembayaran:</label><br>
-        <select name="payment_method">
-            <option value="QRIS">QRIS</option>
-            <option value="BCA_VA">Transfer Virtual Account BCA</option>
-            <option value="MANDIRI_VA">Transfer Virtual Account Mandiri</option>
-        </select><br><br>
+                @if($activeOtherOrder)
+                    <div class="rounded-[16px] border border-[#f2dca8] bg-[#fef6e6] p-[16px] text-[13px] text-[#7a4f00]">
+                        <p>
+                            <strong>Perhatian:</strong> Kamu masih memiliki pesanan aktif yang belum dibayar di
+                            <strong>{{ $activeOtherOrder->court->venue->name }}</strong> ({{ $activeOtherOrder->booking_code }}).
+                        </p>
+                        <label class="mt-[8px] inline-flex items-center gap-[8px] font-semibold cursor-pointer">
+                            <input type="checkbox" name="confirm_switch_venue" value="1" required class="rounded border-[#7a4f00]">
+                            <span>Ya, Ganti Venue (batalkan order sebelumnya)</span>
+                        </label>
+                    </div>
+                @endif
 
-        <label>Catatan (Opsional):</label><br>
-        <input type="text" name="notes"><br><br>
+                {{-- 1. Pilih Slot Waktu --}}
+                <section class="bg-white border border-[#dce4db] rounded-[20px] p-[18px] md:p-[24px]">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-[14px] border-b border-[#dce4db]">
+                        <div>
+                            <h2 class="font-['Poppins',sans-serif] font-bold text-[18px] text-[#073f36]">
+                                1. Pilih Slot Waktu ({{ $selectedDate }})
+                            </h2>
+                            <p class="text-[12px] text-[#586a60]">Klik satu atau beberapa jam yang masih tersedia.</p>
+                        </div>
+                        <div class="flex items-center gap-[12px] text-[11px] font-medium text-[#586a60]">
+                            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-[#e8ede2] border border-[#dce4db]"></span> Tersedia</span>
+                            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-[#073f36]"></span> Dipilih</span>
+                            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-[#f1f3f0] border border-[#dce4db]"></span> Terisi</span>
+                        </div>
+                    </div>
 
-        <button type="submit">Lanjut ke Checkout</button>
-    </form>
-    @endif
+                    <div class="mt-[16px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[10px]">
+                        @foreach($slots as $s)
+                            <label class="relative block {{ $s['available'] ? 'cursor-pointer' : 'cursor-not-allowed opacity-60' }}">
+                                <input
+                                    type="checkbox"
+                                    name="hours[]"
+                                    value="{{ $s['hour'] }}"
+                                    @disabled(!$s['available'])
+                                    class="peer sr-only"
+                                >
+                                <div class="rounded-[14px] border border-[#dce4db] bg-[#faf9f4] p-[12px] transition-all peer-checked:bg-[#073f36] peer-checked:border-[#073f36] peer-checked:text-white {{ $s['available'] ? 'hover:border-[#073f36]' : 'bg-[#f1f3f0]' }}">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="font-['Poppins',sans-serif] font-bold text-[14px]">{{ $s['label'] }}</span>
+                                        @if(! $s['available'])
+                                            <span class="text-[10px] font-semibold px-[8px] py-[2px] rounded-full bg-[#e5e7eb] text-[#4b5563]">Terisi</span>
+                                        @elseif(! empty($s['price_label']))
+                                            <span class="text-[10px] font-semibold px-[8px] py-[2px] rounded-full bg-[#dbe6b7] text-[#073f36]">{{ $s['price_label'] }}</span>
+                                        @endif
+                                    </div>
+                                    <p class="mt-[4px] text-[12px] opacity-85">
+                                        Rp {{ number_format($s['price'], 0, ',', '.') }}
+                                    </p>
+                                </div>
+                            </label>
+                        @endforeach
+                    </div>
+                </section>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-[20px]">
+                    {{-- 2. Data Pemesan & 3. Add-ons --}}
+                    <div class="lg:col-span-6 space-y-[20px]">
+                        <section class="bg-white border border-[#dce4db] rounded-[20px] p-[18px] md:p-[24px]">
+                            <h2 class="font-['Poppins',sans-serif] font-bold text-[18px] text-[#073f36] pb-[12px] border-b border-[#dce4db]">
+                                2. Data Pemesan
+                            </h2>
+                            <div class="mt-[14px] space-y-[10px] text-[13px]">
+                                <label class="flex items-center gap-[8px] cursor-pointer font-medium">
+                                    <input type="radio" name="customer_mode" value="account" @checked(old('customer_mode', 'account') === 'account') class="accent-[#073f36]">
+                                    <span>Sesuai data akun ({{ auth()->user()->name }} - {{ auth()->user()->email }})</span>
+                                </label>
+                                <label class="flex items-center gap-[8px] cursor-pointer font-medium">
+                                    <input type="radio" name="customer_mode" value="custom" @checked(old('customer_mode') === 'custom') class="accent-[#073f36]">
+                                    <span>Gunakan data pemesan lain</span>
+                                </label>
+
+                                <div id="custom-customer-fields" class="pt-[6px] space-y-[10px] {{ old('customer_mode') === 'custom' ? '' : 'hidden' }}">
+                                    <input
+                                        type="text"
+                                        name="customer_name"
+                                        value="{{ old('customer_name') }}"
+                                        placeholder="Nama pemesan"
+                                        class="w-full h-[44px] px-[14px] bg-white border border-[#dce4db] focus:border-[#073f36] rounded-[12px] text-[13px] focus:outline-none"
+                                    >
+                                    <input
+                                        type="text"
+                                        name="customer_phone"
+                                        value="{{ old('customer_phone') }}"
+                                        placeholder="No. HP / WA"
+                                        class="w-full h-[44px] px-[14px] bg-white border border-[#dce4db] focus:border-[#073f36] rounded-[12px] text-[13px] focus:outline-none"
+                                    >
+                                    <input
+                                        type="email"
+                                        name="customer_email"
+                                        value="{{ old('customer_email') }}"
+                                        placeholder="Email"
+                                        class="w-full h-[44px] px-[14px] bg-white border border-[#dce4db] focus:border-[#073f36] rounded-[12px] text-[13px] focus:outline-none"
+                                    >
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="bg-white border border-[#dce4db] rounded-[20px] p-[18px] md:p-[24px]">
+                            <h2 class="font-['Poppins',sans-serif] font-bold text-[18px] text-[#073f36] pb-[12px] border-b border-[#dce4db]">
+                                3. Add-ons Tambahan (Opsional)
+                            </h2>
+                            <div class="mt-[14px] space-y-[10px]">
+                                @foreach($addonsCatalog as $code => $addon)
+                                    <label class="flex items-center justify-between gap-3 rounded-[12px] border border-[#dce4db] bg-[#faf9f4] px-[14px] py-[10px] cursor-pointer hover:border-[#073f36] transition-colors">
+                                        <span class="inline-flex items-center gap-[10px] text-[13px] font-medium text-[#073f36]">
+                                            <input type="checkbox" name="addons[]" value="{{ $code }}" @checked(in_array($code, old('addons', []))) class="accent-[#073f36]">
+                                            <span>{{ $addon['label'] }}</span>
+                                        </span>
+                                        <span class="text-[12px] font-semibold text-[#177b6d]">+Rp {{ number_format($addon['price'], 0, ',', '.') }}</span>
+                                    </label>
+                                @endforeach
+                            </div>
+                        </section>
+                    </div>
+
+                    {{-- 4. Voucher, Jebreet Points, & Pembayaran --}}
+                    <div class="lg:col-span-6">
+                        <section class="bg-white border border-[#dce4db] rounded-[20px] p-[18px] md:p-[24px] space-y-[16px]">
+                            <h2 class="font-['Poppins',sans-serif] font-bold text-[18px] text-[#073f36] pb-[12px] border-b border-[#dce4db]">
+                                4. Voucher, Jebreet Points, &amp; Pembayaran
+                            </h2>
+
+                            <div class="rounded-[14px] bg-[#e8ede2] border border-[#dce4db] p-[14px] text-[13px]">
+                                <p class="text-[#073f36]">
+                                    <strong>Badge Kamu:</strong> {{ auth()->user()->badge }}
+                                    <span class="mx-1.5">|</span>
+                                    <strong>Saldo Jebreet Points:</strong> {{ number_format(auth()->user()->points ?? 0, 0, ',', '.') }} poin
+                                </p>
+                                <p class="mt-0.5 text-[11px] text-[#4b7062]">
+                                    1 poin = Rp 100, maks potongan 50% dari subtotal setelah voucher.
+                                </p>
+                                @if((auth()->user()->points ?? 0) > 0)
+                                    <label class="mt-[10px] inline-flex items-center gap-[8px] font-semibold text-[#073f36] cursor-pointer">
+                                        <input type="checkbox" name="use_points" value="1" @checked(old('use_points')) class="accent-[#073f36]">
+                                        <span>Tukarkan Jebreet Points untuk potongan harga</span>
+                                    </label>
+                                @else
+                                    <p class="mt-[6px] text-[12px] text-[#4b7062]">
+                                        Kumpulkan poin dengan menyelesaikan transaksi (1 poin per Rp 10.000).
+                                    </p>
+                                @endif
+                            </div>
+
+                            <div>
+                                <label class="block font-semibold text-[13px] text-[#073f36] mb-[6px]">
+                                    Kode Voucher (Opsional)
+                                </label>
+                                <input
+                                    type="text"
+                                    name="voucher_code"
+                                    value="{{ old('voucher_code') }}"
+                                    placeholder="Masukkan kode voucher jika ada"
+                                    class="w-full h-[46px] px-[14px] bg-white border border-[#dce4db] focus:border-[#073f36] rounded-[12px] text-[14px] focus:outline-none"
+                                >
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-[12px]">
+                                <div>
+                                    <label class="block font-semibold text-[13px] text-[#073f36] mb-[6px]">Pilihan Pembayaran</label>
+                                    <select name="payment_type" class="w-full h-[46px] px-[14px] bg-white border border-[#dce4db] focus:border-[#073f36] rounded-[12px] text-[14px] focus:outline-none cursor-pointer">
+                                        <option value="full">Bayar Penuh (100%)</option>
+                                        <option value="dp">DP 50%</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block font-semibold text-[13px] text-[#073f36] mb-[6px]">Metode Pembayaran</label>
+                                    <select name="payment_method" class="w-full h-[46px] px-[14px] bg-white border border-[#dce4db] focus:border-[#073f36] rounded-[12px] text-[14px] focus:outline-none cursor-pointer">
+                                        <option value="QRIS">QRIS</option>
+                                        <option value="BCA_VA">Transfer Virtual Account BCA</option>
+                                        <option value="MANDIRI_VA">Transfer Virtual Account Mandiri</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block font-semibold text-[13px] text-[#073f36] mb-[6px]">Catatan (Opsional)</label>
+                                <input
+                                    type="text"
+                                    name="notes"
+                                    placeholder="Catatan tambahan untuk pengelola venue"
+                                    class="w-full h-[46px] px-[14px] bg-white border border-[#dce4db] focus:border-[#073f36] rounded-[12px] text-[14px] focus:outline-none"
+                                >
+                            </div>
+
+                            <button
+                                type="submit"
+                                class="w-full h-[48px] rounded-[12px] bg-[#073f36] hover:bg-[#052e27] transition-colors text-white font-['Poppins',sans-serif] font-semibold text-[14px] cursor-pointer"
+                            >
+                                Lanjut ke Pembayaran
+                            </button>
+                        </section>
+                    </div>
+                </div>
+            </form>
+        @endif
+    </main>
+
+    {{-- 5. FOOTER (#104f43) --}}
+    @include('partials.public-footer')
+
+    <script>
+        (function () {
+            const radios = document.querySelectorAll('input[name="customer_mode"]');
+            const customFields = document.getElementById('custom-customer-fields');
+            if (!radios.length || !customFields) return;
+
+            const inputs = customFields.querySelectorAll('input');
+            const syncCustomerFields = () => {
+                const selected = document.querySelector('input[name="customer_mode"]:checked');
+                const isCustom = selected && selected.value === 'custom';
+                customFields.classList.toggle('hidden', !isCustom);
+                inputs.forEach((input) => {
+                    input.disabled = !isCustom;
+                });
+            };
+
+            radios.forEach((radio) => radio.addEventListener('change', syncCustomerFields));
+            syncCustomerFields();
+        })();
+    </script>
+
 </body>
 </html>

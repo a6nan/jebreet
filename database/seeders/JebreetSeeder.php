@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Booking;
 use App\Models\Court;
 use App\Models\Review;
+use App\Models\SportCategory;
 use App\Models\User;
 use App\Models\Venue;
 use Illuminate\Database\Seeder;
@@ -14,6 +15,28 @@ class JebreetSeeder extends Seeder
 {
     public function run(): void
     {
+        if (SportCategory::count() === 0) {
+            $categories = [
+                ['name' => 'Futsal', 'slug' => 'futsal', 'icon' => '⚽'],
+                ['name' => 'Badminton', 'slug' => 'badminton', 'icon' => '🏸'],
+                ['name' => 'Padel', 'slug' => 'padel', 'icon' => '🎾'],
+                ['name' => 'Tenis', 'slug' => 'tenis', 'icon' => '🎾'],
+                ['name' => 'Basket', 'slug' => 'basket', 'icon' => '🏀'],
+                ['name' => 'Mini Soccer', 'slug' => 'mini_soccer', 'icon' => '⚽'],
+            ];
+
+            foreach ($categories as $category) {
+                SportCategory::firstOrCreate(
+                    ['slug' => $category['slug']],
+                    [
+                        'name' => $category['name'],
+                        'icon' => $category['icon'],
+                        'is_active' => true,
+                    ]
+                );
+            }
+        }
+
         $admin = User::updateOrCreate(
             ['email' => 'jebreetcourt@gmail.com'],
             [
@@ -75,18 +98,22 @@ class JebreetSeeder extends Seeder
                 'surface_type' => 'Rumput Sintetis',
                 'price_per_hour' => 120000,
                 'weekend_price_per_hour' => 150000,
+                'happy_hour_discount_percent' => 20,
+                'peak_hour_surcharge_percent' => 15,
                 'capacity' => 10,
                 'is_active' => true,
             ]
         );
 
-        Court::updateOrCreate(
+        $c2 = Court::updateOrCreate(
             ['venue_id' => $v1->id, 'name' => 'Lapangan 2 - Badminton Karpet Vinyl'],
             [
                 'sport_type' => 'badminton',
                 'surface_type' => 'Vinyl Karpet',
                 'price_per_hour' => 45000,
                 'weekend_price_per_hour' => 55000,
+                'happy_hour_discount_percent' => 20,
+                'peak_hour_surcharge_percent' => 15,
                 'capacity' => 4,
                 'is_active' => true,
             ]
@@ -99,6 +126,8 @@ class JebreetSeeder extends Seeder
                 'surface_type' => 'Vinyl Karpet',
                 'price_per_hour' => 45000,
                 'weekend_price_per_hour' => 55000,
+                'happy_hour_discount_percent' => 20,
+                'peak_hour_surcharge_percent' => 15,
                 'capacity' => 4,
                 'is_active' => true,
             ]
@@ -125,13 +154,15 @@ class JebreetSeeder extends Seeder
             ]
         );
 
-        Court::updateOrCreate(
+        $cPadel = Court::updateOrCreate(
             ['venue_id' => $v2->id, 'name' => 'Court A - Panoramic Padel'],
             [
                 'sport_type' => 'padel',
                 'surface_type' => 'Turf Pro Padel',
                 'price_per_hour' => 250000,
                 'weekend_price_per_hour' => 300000,
+                'happy_hour_discount_percent' => 20,
+                'peak_hour_surcharge_percent' => 15,
                 'capacity' => 4,
                 'is_active' => true,
             ]
@@ -144,6 +175,8 @@ class JebreetSeeder extends Seeder
                 'surface_type' => 'Acrylic Hardcourt',
                 'price_per_hour' => 140000,
                 'weekend_price_per_hour' => 170000,
+                'happy_hour_discount_percent' => 20,
+                'peak_hour_surcharge_percent' => 15,
                 'capacity' => 4,
                 'is_active' => true,
             ]
@@ -177,6 +210,8 @@ class JebreetSeeder extends Seeder
                 'surface_type' => 'Kayu Parquet',
                 'price_per_hour' => 160000,
                 'weekend_price_per_hour' => 190000,
+                'happy_hour_discount_percent' => 20,
+                'peak_hour_surcharge_percent' => 15,
                 'capacity' => 10,
                 'is_active' => true,
             ]
@@ -189,6 +224,8 @@ class JebreetSeeder extends Seeder
                 'surface_type' => 'Rumput Sintetis',
                 'price_per_hour' => 350000,
                 'weekend_price_per_hour' => 420000,
+                'happy_hour_discount_percent' => 20,
+                'peak_hour_surcharge_percent' => 15,
                 'capacity' => 14,
                 'is_active' => true,
             ]
@@ -228,5 +265,89 @@ class JebreetSeeder extends Seeder
                 'is_visible' => true,
             ]
         );
+
+        // Testimoni Pemain untuk Halaman Utama (dari database)
+        $testimonialSeeds = [
+            [
+                'email' => 'dimas@jebreet.space',
+                'name' => 'Dimas R.',
+                'phone' => '081234567895',
+                'booking_code' => 'JBR-20261123-004',
+                'court' => $c1,
+                'venue' => $v1,
+                'total_price' => 120000,
+                'days_ago' => 4,
+                'comment' => 'Booking buat futsal rutin jadi lebih gampang. Info lokasinya jelas, teman-teman juga nggak nyasar lagi.',
+            ],
+            [
+                'email' => 'rizky@jebreet.space',
+                'name' => 'Rizky A.',
+                'phone' => '081234567894',
+                'booking_code' => 'JBR-20261122-003',
+                'court' => $c2,
+                'venue' => $v1,
+                'total_price' => 45000,
+                'days_ago' => 3,
+                'comment' => 'Suka karena bisa cek harga dan lapangan dulu. Nggak perlu chat satu-satu cuma buat nanya slot kosong.',
+            ],
+            [
+                'email' => 'nadia@jebreet.space',
+                'name' => 'Nadia P.',
+                'phone' => '081234567893',
+                'booking_code' => 'JBR-20261121-002',
+                'court' => $cPadel,
+                'venue' => $v2,
+                'total_price' => 250000,
+                'days_ago' => 2,
+                'comment' => 'Biasanya ribet nyocokin jadwal sama teman. Di sini tinggal pilih jam, booking, beres. Tinggal bawa raket aja.',
+            ],
+        ];
+
+        foreach ($testimonialSeeds as $item) {
+            $reviewer = User::updateOrCreate(
+                ['email' => $item['email']],
+                [
+                    'name' => $item['name'],
+                    'password' => Hash::make('password123'),
+                    'role' => 'user',
+                    'phone' => $item['phone'],
+                    'email_verified_at' => now(),
+                ]
+            );
+
+            $booking = Booking::updateOrCreate(
+                ['booking_code' => $item['booking_code']],
+                [
+                    'user_id' => $reviewer->id,
+                    'court_id' => $item['court']->id,
+                    'customer_name' => $reviewer->name,
+                    'customer_phone' => $reviewer->phone,
+                    'customer_email' => $reviewer->email,
+                    'booking_date' => now()->subDays($item['days_ago'])->toDateString(),
+                    'start_time' => '18:00:00',
+                    'end_time' => '19:00:00',
+                    'duration_hours' => 1,
+                    'subtotal_price' => $item['total_price'],
+                    'discount_amount' => 0,
+                    'total_price' => $item['total_price'],
+                    'payment_type' => 'full',
+                    'paid_amount' => $item['total_price'],
+                    'payment_status' => 'paid',
+                    'booking_status' => 'completed',
+                    'payment_method' => 'QRIS',
+                ]
+            );
+
+            Review::updateOrCreate(
+                ['booking_id' => $booking->id],
+                [
+                    'user_id' => $reviewer->id,
+                    'venue_id' => $item['venue']->id,
+                    'rating' => 5,
+                    'comment' => $item['comment'],
+                    'is_visible' => true,
+                ]
+            );
+        }
     }
 }
